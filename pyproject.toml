@@ -1,0 +1,15 @@
+[project]
+name = "creator-scout-agent"
+version = "0.2.0"
+description = "Evidence-first creator discovery pipeline for fashion barter"
+requires-python = ">=3.11"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+extend-exclude = ["output", "deliverables", ".venv-web"]
+
+[tool.ruff.lint]
+# Correctness, import order and Python naming. Formatting remains a separate,
+# deliberate change instead of forcing a noisy whole-repository rewrite.
+select = ["E9", "F", "I", "N"]

@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "b72b53e429e3",
+  "mode": "demo",
+  "started_at": "2026-08-22T15:14:53+00:00",
+  "finished_at": "2026-08-22T15:14:53+00:00",
+  "duration_seconds": 0.006,
+  "source": "synthetic demo fixture",
+  "enabled_platforms": [
+    "instagram"
+  ],
+  "models": {
+    "profile": "gpt-4.1-mini",
+    "judge": "gpt-4.1-mini",
+    "copy": "gpt-4.1-mini"
+  },
+  "prompt_version": "2026-08-07.1",
+  "scoring_version": "2.0.0",
+  "evidence_version": "1.0.0",
+  "thresholds": {
+    "min_fit": 65.0,
+    "min_confidence": 0.3,
+    "min_results": 3,
+    "top": 5,
+    "benchmark_pool_size": 20
+  },
+  "counts": {
+    "input_handles": 2,
+    "seed_profiles_analyzed": 2,
+    "seed_profiles_in_portrait": 2,
+    "candidates_evaluated": 3,
+    "finalists": 3,
+    "issues": 0
+  },
+  "human_approval_required": true,
+  "artifacts_sha256": {
+    "cleaned_seed_profiles.csv": "53e4f474e1d9e2b2a64adaea8b456dacb86170d91f12ca487cca286c6c98a26d",
+    "excluded.csv": "f577095de4bcefd287ea8539c2888902e7b7813808881c6b383376930b1ed022",
+    "discovery_raw.csv": "4fc8e626c7cee1a4d9d795fc243bff2f3f2b2a444d8d387fe15127a507ce3721",
+    "results.csv": "88c3e7effd676ddf8400f96fef1a07d45ae710168f6967c76671594cb62412d4",
+    "portrait.json": "c79077a4c9f09e5f45b0a70d1eb39a2d011c8920a2c3c8e2ff53c56d61ba3350",
+    "profile_cards.json": "9ac4304559d89597870acbc9f7ae078aee74a736b957343fc49df6011ac655bb",
+    "candidate_cards.json": "9e9034c6f43de1f32bf6f36020033f057041d5da7b4e3c4dae7776531f5a69f3",
+    "run_report.md": "5aa2ed2796de5802d8fa7498fe45d7cc8e5e7fbc504c9d3a82905b587fb8fe21"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "core_signals": [
+    "fashion",
+    "try_on",
+    "marketplace"
+  ],
+  "optional_signals": [
+    "публичный активный профиль",
+    "доступные последние публикации"
+  ],
+  "anti_signals": [
+    "корпоративный аккаунт",
+    "закрытый/неактивный профиль",
+    "нет подтверждённых данных"
+  ],
+  "search_terms": [
+    "fashion",
+    "try_on",
+    "marketplace"
+  ],
+  "summary": "Портрет построен эвристически: для надёжной оценки визуала добавьте OPENAI_API_KEY.",
+  "confidence": 0.3,
+  "analysis_mode": "heuristic_fallback",
+  "target_languages": "ru",
+  "target_geography": "Russia, Kazakhstan, Belarus",
+  "enabled_platforms": [
+    "instagram"
+  ],
+  "dominant_cluster_summary": "Малая база: кластерные выбросы не исключались, применена только классификация типа аккаунта."
+}

@@ -1,0 +1,166 @@
+[
+  {
+    "profile": {
+      "username": "demo_style_masha",
+      "url": "https://www.instagram.com/demo_style_masha/",
+      "full_name": "Masha",
+      "bio": "Образы, примерки, покупки WB и Ozon. Спокойный стиль.",
+      "followers": 12500,
+      "following": null,
+      "posts_count": 210,
+      "latest_posts": [
+        {
+          "caption": "Примерка базовых платьев и жакетов",
+          "likesCount": 640,
+          "commentsCount": 37
+        },
+        {
+          "caption": "Осенние образы: 5 сочетаний",
+          "likesCount": 510,
+          "commentsCount": 22
+        }
+      ],
+      "related_handles": [
+        "demo_lera_fits",
+        "demo_kate_daily"
+      ],
+      "is_private": false,
+      "is_business": false,
+      "source": "",
+      "platform": "instagram",
+      "external_id": ""
+    },
+    "card": {
+      "visual_style": [
+        "UNKNOWN: requires image data"
+      ],
+      "palette": [
+        "UNKNOWN"
+      ],
+      "shot_style": [
+        "UNKNOWN"
+      ],
+      "editing_style": [
+        "UNKNOWN"
+      ],
+      "tone": [
+        "UNKNOWN"
+      ],
+      "topics": [
+        "fashion",
+        "try_on",
+        "marketplace"
+      ],
+      "content_formats": [
+        "reels/posts"
+      ],
+      "audience_signals": [
+        "Russian language"
+      ],
+      "risks": [
+        "Heuristic fallback: visual assessment not confirmed"
+      ],
+      "account_type": "creator",
+      "include_in_portrait": true,
+      "exclusion_reason": "",
+      "language_signals": [
+        "ru"
+      ],
+      "geography_signals": [
+        "UNKNOWN"
+      ],
+      "product_role": "wearer",
+      "product_role_evidence": [
+        "В тексте профиля есть fashion/try-on сигналы"
+      ],
+      "summary": "Публичный профиль demo_style_masha; темы: fashion, try_on, marketplace.",
+      "confidence": 0.35,
+      "analysis_mode": "heuristic_fallback",
+      "visual_evidence_count": 0,
+      "engagement_median_pct": 4.84
+    },
+    "included_in_portrait": true,
+    "decision_reason": ""
+  },
+  {
+    "profile": {
+      "username": "demo_anna_looks",
+      "url": "https://www.instagram.com/demo_anna_looks/",
+      "full_name": "Anna",
+      "bio": "Капсульный гардероб, обзоры одежды, ежедневные образы.",
+      "followers": 28900,
+      "following": null,
+      "posts_count": 340,
+      "latest_posts": [
+        {
+          "caption": "Собираю капсулу на неделю",
+          "likesCount": 1230,
+          "commentsCount": 56
+        },
+        {
+          "caption": "Честный обзор заказа",
+          "likesCount": 820,
+          "commentsCount": 48
+        }
+      ],
+      "related_handles": [
+        "demo_lera_fits",
+        "demo_mila_tryon"
+      ],
+      "is_private": false,
+      "is_business": false,
+      "source": "",
+      "platform": "instagram",
+      "external_id": ""
+    },
+    "card": {
+      "visual_style": [
+        "UNKNOWN: requires image data"
+      ],
+      "palette": [
+        "UNKNOWN"
+      ],
+      "shot_style": [
+        "UNKNOWN"
+      ],
+      "editing_style": [
+        "UNKNOWN"
+      ],
+      "tone": [
+        "practical"
+      ],
+      "topics": [
+        "fashion"
+      ],
+      "content_formats": [
+        "reels/posts"
+      ],
+      "audience_signals": [
+        "Russian language"
+      ],
+      "risks": [
+        "Heuristic fallback: visual assessment not confirmed"
+      ],
+      "account_type": "creator",
+      "include_in_portrait": true,
+      "exclusion_reason": "",
+      "language_signals": [
+        "ru"
+      ],
+      "geography_signals": [
+        "UNKNOWN"
+      ],
+      "product_role": "wearer",
+      "product_role_evidence": [
+        "В тексте профиля есть fashion/try-on сигналы"
+      ],
+      "summary": "Публичный профиль demo_anna_looks; темы: fashion.",
+      "confidence": 0.35,
+      "analysis_mode": "heuristic_fallback",
+      "visual_evidence_count": 0,
+      "engagement_median_pct": 3.73
+    },
+    "included_in_portrait": true,
+    "decision_reason": ""
+  }
+]

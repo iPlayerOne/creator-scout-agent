@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="__APP_DESCRIPTION__">
+  <meta property="og:title" content="__APP_NAME__">
+  <meta property="og:description" content="__APP_DESCRIPTION__">
+  <title>__APP_NAME__</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><b>CS</b><span>__APP_NAME__</span></a>
+    <div class="topbar-run" id="topbar-run"><i></i><span>Готов к запуску</span></div>
+    <button class="button button-primary topbar-action" id="topbar-new-run" type="button">Новый анализ</button>
+  </header>
+
+  <main class="app-shell">
+    <aside class="control-sidebar">
+      <section class="sidebar-section run-summary">
+        <span class="eyebrow">Источник</span>
+        <strong id="source-label">__SOURCE_LABEL__</strong>
+        <small>Адрес и состав базы скрыты</small>
+      </section>
+
+      <section class="sidebar-section">
+        <span class="eyebrow">Параметры</span>
+        <dl class="parameters">
+          <div><dt>Площадки</dt><dd id="platforms-label">Instagram</dd></div>
+          <div><dt>Язык</dt><dd>Русский</dd></div>
+          <div><dt>География</dt><dd>Россия · Казахстан · Беларусь</dd></div>
+        </dl>
+      </section>
+
+      <section class="sidebar-section launch-controls">
+        <label>
+          <span>Код доступа</span>
+          <input id="access-code" type="password" placeholder="Введите код" autocomplete="off">
+        </label>
+        <button class="button button-primary" id="run-default" type="button">Запустить анализ</button>
+        <button class="button button-quiet" id="show-saved" type="button">Последний результат</button>
+        <p class="availability" id="run-availability"></p>
+      </section>
+
+      <section class="sidebar-section run-numbers" id="sidebar-stats" hidden>
+        <span class="eyebrow">Последний запуск</span>
+        <div id="sidebar-stats-grid"></div>
+      </section>
+
+      <details class="sidebar-section alternate-panel">
+        <summary>Другая база</summary>
+        <form id="alternate-form">
+          <div class="source-switch">
+            <button class="switch active" type="button" data-source="sheet">Таблица</button>
+            <button class="switch" type="button" data-source="handles">Профили</button>
+          </div>
+          <label id="sheet-field"><span>Публичная Google Sheets</span><input id="sheet-url" type="url" placeholder="https://docs.google.com/…"></label>
+          <label id="handles-field" hidden><span>@handle, по одному на строку</span><textarea id="handles" rows="4" placeholder="@creator_one&#10;@creator_two"></textarea></label>
+          <label><span>Язык</span><input id="languages" value="ru"></label>
+          <label><span>География</span><input id="geography" value="Russia, Kazakhstan, Belarus"></label>
+          <label class="check-field"><input id="benchmark-mode" type="checkbox"><span>Собрать расширенный набор для оценки</span></label>
+          <small class="field-hint">Режим не останавливает поиск после первых финалистов и расходует больше API-лимита.</small>
+          <button class="button button-secondary" type="submit">Запустить</button>
+        </form>
+      </details>
+    </aside>
+
+    <section class="workspace-main">
+      <nav class="view-tabs" aria-label="Разделы результата">
+        <button class="view-tab active" type="button" data-view="candidates">Кандидаты <span id="tab-candidate-count">—</span></button>
+        <button class="view-tab" type="button" data-view="portrait">Портрет базы</button>
+        <button class="view-tab" type="button" data-view="benchmark">Разметка</button>
+        <button class="view-tab" type="button" data-view="progress">Ход выполнения</button>
+        <button class="view-tab" type="button" data-view="audit">Исключённые</button>
+      </nav>
+
+      <section class="view active" id="view-candidates">
+        <div class="workspace-heading">
+          <div><span class="eyebrow">Shortlist</span><h1>Подходящие авторы</h1></div>
+          <div class="heading-actions"><div class="review-metric" id="review-metric" hidden></div><div class="run-badge" id="result-kind">демо</div></div>
+        </div>
+        <div class="empty-state" id="candidate-empty">
+          <div class="empty-mark">CS</div>
+          <h2>Результат ещё не загружен</h2>
+          <p>Запустите новый анализ или откройте сохранённый результат.</p>
+          <button class="button button-quiet" type="button" id="empty-show-saved">Показать последний результат</button>
+        </div>
+        <div class="candidate-workspace" id="candidate-workspace" hidden>
+          <div class="candidate-table-wrap">
+            <div class="candidate-table-head">
+              <span>Автор</span><span>Площадка</span><span>Аудитория</span><span>ER</span><span>Уверенность</span><span>Fit</span>
+            </div>
+            <div class="candidate-list" id="candidate-list"></div>
+          </div>
+          <aside class="candidate-detail" id="candidate-detail" aria-live="polite"></aside>
+        </div>
+      </section>
+
+      <section class="view benchmark-view" id="view-benchmark" hidden>
+        <div class="workspace-heading">
+          <div><span class="eyebrow">Blind evaluation</span><h1>Экспертная разметка</h1><p>Fit Score и решение модели скрыты до завершения набора.</p></div>
+          <div class="benchmark-session"><label><span>Оценщик</span><input id="benchmark-annotator" value="reviewer-1" maxlength="64"></label><button class="button button-secondary" id="benchmark-load" type="button">Открыть набор</button></div>
+        </div>
+        <div class="benchmark-empty" id="benchmark-empty">
+          <h2>Разметка ещё не открыта</h2><p>Загрузите сохранённый результат или завершите новый запуск, затем откройте benchmark-набор.</p>
+        </div>
+        <div class="benchmark-workspace" id="benchmark-workspace" hidden>
+          <div class="benchmark-progress"><span><b id="benchmark-labelled">0</b> из <b id="benchmark-total">0</b> размечено</span><div><i id="benchmark-progress-bar"></i></div></div>
+          <article class="benchmark-card" id="benchmark-card"></article>
+          <div class="benchmark-navigation"><button class="button button-quiet" id="benchmark-prev" type="button">← Назад</button><span id="benchmark-position">1 / 1</span><button class="button button-quiet" id="benchmark-next" type="button">Дальше →</button></div>
+          <section class="benchmark-report" id="benchmark-report" hidden></section>
+        </div>
+      </section>
+
+      <section class="view" id="view-portrait" hidden>
+        <div class="workspace-heading"><div><span class="eyebrow">Результат анализа</span><h1>Портрет базы</h1></div><div class="confidence-badge">Уверенность <strong id="portrait-confidence">—</strong></div></div>
+        <article class="portrait-card">
+          <h2 id="portrait-summary">Портрет появится после анализа</h2>
+          <div class="portrait-grid">
+            <section><span class="eyebrow">Повторяющиеся признаки</span><div class="signal-list" id="core-signals"></div></section>
+            <section><span class="eyebrow">Антисигналы</span><div class="signal-list muted" id="anti-signals"></div></section>
+          </div>
+          <div class="portrait-facts">
+            <div><span>Медианный ER</span><strong id="engagement-median">—</strong><small id="engagement-sample"></small></div>
+            <div><span>Язык</span><strong id="target-language">—</strong></div>
+            <div><span>География</span><strong id="target-geography">—</strong></div>
+          </div>
+        </article>
+        <details class="method-details"><summary>Как система формирует портрет</summary><ol><li>Анализирует bio, публикации, изображения и метрики.</li><li>Исключает бренды, магазины, закрытые профили и выбросы.</li><li>Выделяет признаки, повторяющиеся у нескольких авторов.</li><li>Использует портрет для discovery и сравнения кандидатов.</li></ol></details>
+      </section>
+
+      <section class="view" id="view-progress" hidden>
+        <div class="workspace-heading"><div><span class="eyebrow">Состояние запуска</span><h1 id="progress-title">Ожидает запуска</h1><p id="progress-message">Запустите анализ, чтобы увидеть работу по шагам.</p></div><div class="progress-actions"><button class="button button-secondary" id="retry-run" type="button" hidden>Повторить запуск</button><div class="timer"><span>Время</span><strong id="elapsed-time">00:00</strong></div></div></div>
+        <div class="progress-line"><span id="progress-bar"></span></div>
+        <ol class="steps" id="steps">
+          <li data-stage="input"><i>1</i><div><strong>Проверка таблицы</strong><span>Ссылки, дубликаты и формат профилей</span></div><em>ожидает</em></li>
+          <li data-stage="enrichment"><i>2</i><div><strong>Сбор профилей</strong><span>Bio, публикации, изображения и метрики</span></div><em>ожидает</em></li>
+          <li data-stage="curation"><i>3</i><div><strong>Очистка базы</strong><span>Бренды, магазины и выбросы</span></div><em>ожидает</em></li>
+          <li data-stage="portrait"><i>4</i><div><strong>Формирование портрета</strong><span>Повторяющиеся признаки референсов</span></div><em>ожидает</em></li>
+          <li data-stage="discovery"><i>5</i><div><strong>Поиск авторов</strong><span>Площадки, язык и география</span></div><em>ожидает</em></li>
+          <li data-stage="matching"><i>6</i><div><strong>Сравнение</strong><span>Fit Score и ближайший референс</span></div><em>ожидает</em></li>
+          <li data-stage="offers"><i>7</i><div><strong>Подготовка офферов</strong><span>Черновики для финалистов</span></div><em>ожидает</em></li>
+        </ol>
+        <details class="run-log" id="run-log-wrap" hidden><summary>Технический журнал</summary><pre id="run-log"></pre></details>
+      </section>
+
+      <section class="view" id="view-audit" hidden>
+        <div class="workspace-heading"><div><span class="eyebrow">Контроль качества</span><h1>Поиск и исключения</h1></div></div>
+        <div class="audit-grid"><section><h2>Сырая выдача</h2><div id="discovery-list"></div></section><section><h2>Исключённые</h2><div id="excluded-list"></div></section></div>
+      </section>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>

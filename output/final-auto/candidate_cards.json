@@ -1,0 +1,677 @@
+[
+  {
+    "profile": {
+      "username": "demo_lera_fits",
+      "url": "https://www.instagram.com/demo_lera_fits/",
+      "full_name": "Lera",
+      "bio": "Минималистичные образы, примерки, обзоры маркетплейсов.",
+      "followers": 15700,
+      "following": null,
+      "posts_count": 198,
+      "latest_posts": [
+        {
+          "caption": "3 образа с одной юбкой",
+          "likesCount": 760,
+          "commentsCount": 41
+        },
+        {
+          "caption": "Распаковка: что оставила",
+          "likesCount": 690,
+          "commentsCount": 36
+        }
+      ],
+      "related_handles": [],
+      "is_private": false,
+      "is_business": false,
+      "source": "",
+      "platform": "instagram",
+      "external_id": ""
+    },
+    "card": {
+      "visual_style": [
+        "UNKNOWN: requires image data"
+      ],
+      "palette": [
+        "UNKNOWN"
+      ],
+      "shot_style": [
+        "UNKNOWN"
+      ],
+      "editing_style": [
+        "UNKNOWN"
+      ],
+      "tone": [
+        "practical"
+      ],
+      "topics": [
+        "fashion",
+        "try_on"
+      ],
+      "content_formats": [
+        "reels/posts"
+      ],
+      "audience_signals": [
+        "Russian language"
+      ],
+      "risks": [
+        "Heuristic fallback: visual assessment not confirmed"
+      ],
+      "account_type": "creator",
+      "include_in_portrait": true,
+      "exclusion_reason": "",
+      "language_signals": [
+        "ru"
+      ],
+      "geography_signals": [
+        "UNKNOWN"
+      ],
+      "product_role": "wearer",
+      "product_role_evidence": [
+        "В тексте профиля есть fashion/try-on сигналы"
+      ],
+      "summary": "Публичный профиль demo_lera_fits; темы: fashion, try_on.",
+      "confidence": 0.35,
+      "analysis_mode": "heuristic_fallback",
+      "visual_evidence_count": 0,
+      "engagement_median_pct": 4.86
+    },
+    "discovery": {
+      "handle": "demo_lera_fits",
+      "search_query": "synthetic demo",
+      "search_round": 1,
+      "search_rank": 1,
+      "source": "demo",
+      "product_role": "wearer",
+      "product_role_evidence": [
+        "В тексте профиля есть fashion/try-on сигналы"
+      ],
+      "status": "scored",
+      "fit_score": 90.0,
+      "product_fit": "confirmed",
+      "product_fit_reason": "В карточке подтверждён fashion/try-on контент",
+      "personalization_post_urls": [],
+      "evidence_items": [
+        {
+          "evidence_id": "181c9b0b76b060cf",
+          "schema_version": "1.0.0",
+          "kind": "profile",
+          "fact": "В последних публикациях автор показывает образы и fashion-контент.",
+          "source_url": "https://www.instagram.com/demo_lera_fits/",
+          "source_excerpt": "Минималистичные образы, примерки, обзоры маркетплейсов.",
+          "source_sha256": "826d8df69e52620cfec5f3ae0abfcc26bb1af7271e7472b96f198758526f7175",
+          "observed_at": "2026-08-22T15:14:53+00:00",
+          "published_at": "",
+          "confidence": 0.35,
+          "platform": "instagram",
+          "profile_identity": "demo_lera_fits",
+          "origin": "model_observation_over_provider_data"
+        }
+      ],
+      "scoring_version": "2.0.0",
+      "score_breakdown": {
+        "component_scores": {
+          "visual": 0.0,
+          "content": 83.33333333333333,
+          "tone": 0.0,
+          "audience": 100.0
+        },
+        "weights": {
+          "visual": 0.0,
+          "content": 0.6,
+          "tone": 0.0,
+          "audience": 0.4
+        },
+        "contributions": {
+          "visual": 0.0,
+          "content": 50.0,
+          "tone": 0.0,
+          "audience": 40.0
+        },
+        "available_components": [
+          "audience",
+          "content"
+        ],
+        "pre_product_gate": 90.0,
+        "product_fit": "confirmed",
+        "product_fit_cap": 100.0,
+        "final_score": 90.0,
+        "confidence_inputs": {
+          "candidate_card": 0.35,
+          "judge": 0.35,
+          "evidence_quality": 0.5
+        }
+      },
+      "identity": "demo_lera_fits",
+      "platform": "instagram"
+    }
+  },
+  {
+    "profile": {
+      "username": "demo_kate_daily",
+      "url": "https://www.instagram.com/demo_kate_daily/",
+      "full_name": "Kate",
+      "bio": "Повседневная мода, комфортные силуэты, стиль без сложностей.",
+      "followers": 18300,
+      "following": null,
+      "posts_count": 260,
+      "latest_posts": [
+        {
+          "caption": "Удобный образ на каждый день",
+          "likesCount": 880,
+          "commentsCount": 44
+        }
+      ],
+      "related_handles": [],
+      "is_private": false,
+      "is_business": false,
+      "source": "",
+      "platform": "instagram",
+      "external_id": ""
+    },
+    "card": {
+      "visual_style": [
+        "UNKNOWN: requires image data"
+      ],
+      "palette": [
+        "UNKNOWN"
+      ],
+      "shot_style": [
+        "UNKNOWN"
+      ],
+      "editing_style": [
+        "UNKNOWN"
+      ],
+      "tone": [
+        "UNKNOWN"
+      ],
+      "topics": [
+        "fashion"
+      ],
+      "content_formats": [
+        "reels/posts"
+      ],
+      "audience_signals": [
+        "Russian language"
+      ],
+      "risks": [
+        "Heuristic fallback: visual assessment not confirmed"
+      ],
+      "account_type": "creator",
+      "include_in_portrait": true,
+      "exclusion_reason": "",
+      "language_signals": [
+        "ru"
+      ],
+      "geography_signals": [
+        "UNKNOWN"
+      ],
+      "product_role": "wearer",
+      "product_role_evidence": [
+        "В тексте профиля есть fashion/try-on сигналы"
+      ],
+      "summary": "Публичный профиль demo_kate_daily; темы: fashion.",
+      "confidence": 0.35,
+      "analysis_mode": "heuristic_fallback",
+      "visual_evidence_count": 0,
+      "engagement_median_pct": 5.05
+    },
+    "discovery": {
+      "handle": "demo_kate_daily",
+      "search_query": "synthetic demo",
+      "search_round": 1,
+      "search_rank": 2,
+      "source": "demo",
+      "product_role": "wearer",
+      "product_role_evidence": [
+        "В тексте профиля есть fashion/try-on сигналы"
+      ],
+      "status": "scored",
+      "fit_score": 100.0,
+      "product_fit": "confirmed",
+      "product_fit_reason": "В карточке подтверждён fashion/try-on контент",
+      "personalization_post_urls": [],
+      "evidence_items": [
+        {
+          "evidence_id": "6d3776c09bc26368",
+          "schema_version": "1.0.0",
+          "kind": "profile",
+          "fact": "В последних публикациях автор показывает образы и fashion-контент.",
+          "source_url": "https://www.instagram.com/demo_kate_daily/",
+          "source_excerpt": "Повседневная мода, комфортные силуэты, стиль без сложностей.",
+          "source_sha256": "87167968671604e3f8390f6480bd47007124671e44f2b9b1a7d0b68ac55dbe67",
+          "observed_at": "2026-08-22T15:14:53+00:00",
+          "published_at": "",
+          "confidence": 0.35,
+          "platform": "instagram",
+          "profile_identity": "demo_kate_daily",
+          "origin": "model_observation_over_provider_data"
+        }
+      ],
+      "scoring_version": "2.0.0",
+      "score_breakdown": {
+        "component_scores": {
+          "visual": 0.0,
+          "content": 100.0,
+          "tone": 0.0,
+          "audience": 100.0
+        },
+        "weights": {
+          "visual": 0.0,
+          "content": 0.6,
+          "tone": 0.0,
+          "audience": 0.4
+        },
+        "contributions": {
+          "visual": 0.0,
+          "content": 60.0,
+          "tone": 0.0,
+          "audience": 40.0
+        },
+        "available_components": [
+          "audience",
+          "content"
+        ],
+        "pre_product_gate": 100.0,
+        "product_fit": "confirmed",
+        "product_fit_cap": 100.0,
+        "final_score": 100.0,
+        "confidence_inputs": {
+          "candidate_card": 0.35,
+          "judge": 0.35,
+          "evidence_quality": 0.5
+        }
+      },
+      "identity": "demo_kate_daily",
+      "platform": "instagram"
+    }
+  },
+  {
+    "profile": {
+      "username": "demo_mila_tryon",
+      "url": "https://www.instagram.com/demo_mila_tryon/",
+      "full_name": "Mila",
+      "bio": "Примерки, подборки одежды и честные отзывы.",
+      "followers": 9900,
+      "following": null,
+      "posts_count": 145,
+      "latest_posts": [
+        {
+          "caption": "Примеряю новинки недели",
+          "likesCount": 530,
+          "commentsCount": 29
+        }
+      ],
+      "related_handles": [],
+      "is_private": false,
+      "is_business": false,
+      "source": "",
+      "platform": "instagram",
+      "external_id": ""
+    },
+    "card": {
+      "visual_style": [
+        "UNKNOWN: requires image data"
+      ],
+      "palette": [
+        "UNKNOWN"
+      ],
+      "shot_style": [
+        "UNKNOWN"
+      ],
+      "editing_style": [
+        "UNKNOWN"
+      ],
+      "tone": [
+        "practical"
+      ],
+      "topics": [
+        "fashion",
+        "try_on"
+      ],
+      "content_formats": [
+        "reels/posts"
+      ],
+      "audience_signals": [
+        "Russian language"
+      ],
+      "risks": [
+        "Heuristic fallback: visual assessment not confirmed"
+      ],
+      "account_type": "creator",
+      "include_in_portrait": true,
+      "exclusion_reason": "",
+      "language_signals": [
+        "ru"
+      ],
+      "geography_signals": [
+        "UNKNOWN"
+      ],
+      "product_role": "wearer",
+      "product_role_evidence": [
+        "В тексте профиля есть fashion/try-on сигналы"
+      ],
+      "summary": "Публичный профиль demo_mila_tryon; темы: fashion, try_on.",
+      "confidence": 0.35,
+      "analysis_mode": "heuristic_fallback",
+      "visual_evidence_count": 0,
+      "engagement_median_pct": 5.65
+    },
+    "discovery": {
+      "handle": "demo_mila_tryon",
+      "search_query": "synthetic demo",
+      "search_round": 1,
+      "search_rank": 3,
+      "source": "demo",
+      "product_role": "wearer",
+      "product_role_evidence": [
+        "В тексте профиля есть fashion/try-on сигналы"
+      ],
+      "status": "scored",
+      "fit_score": 90.0,
+      "product_fit": "confirmed",
+      "product_fit_reason": "В карточке подтверждён fashion/try-on контент",
+      "personalization_post_urls": [],
+      "evidence_items": [
+        {
+          "evidence_id": "40e9dcb02bfe2580",
+          "schema_version": "1.0.0",
+          "kind": "profile",
+          "fact": "В последних публикациях автор показывает образы и fashion-контент.",
+          "source_url": "https://www.instagram.com/demo_mila_tryon/",
+          "source_excerpt": "Примерки, подборки одежды и честные отзывы.",
+          "source_sha256": "91f44f9e0aa24682b7dd78e606e08cd59873320777791ade5980f3e8e186487c",
+          "observed_at": "2026-08-22T15:14:53+00:00",
+          "published_at": "",
+          "confidence": 0.35,
+          "platform": "instagram",
+          "profile_identity": "demo_mila_tryon",
+          "origin": "model_observation_over_provider_data"
+        }
+      ],
+      "scoring_version": "2.0.0",
+      "score_breakdown": {
+        "component_scores": {
+          "visual": 0.0,
+          "content": 83.33333333333333,
+          "tone": 0.0,
+          "audience": 100.0
+        },
+        "weights": {
+          "visual": 0.0,
+          "content": 0.6,
+          "tone": 0.0,
+          "audience": 0.4
+        },
+        "contributions": {
+          "visual": 0.0,
+          "content": 50.0,
+          "tone": 0.0,
+          "audience": 40.0
+        },
+        "available_components": [
+          "audience",
+          "content"
+        ],
+        "pre_product_gate": 90.0,
+        "product_fit": "confirmed",
+        "product_fit_cap": 100.0,
+        "final_score": 90.0,
+        "confidence_inputs": {
+          "candidate_card": 0.35,
+          "judge": 0.35,
+          "evidence_quality": 0.5
+        }
+      },
+      "identity": "demo_mila_tryon",
+      "platform": "instagram"
+    }
+  },
+  {
+    "profile": {
+      "username": "demo_official_store",
+      "url": "https://www.instagram.com/demo_official_store/",
+      "full_name": "Demo Store",
+      "bio": "Официальный магазин женской одежды. Заказ по ссылке.",
+      "followers": 52000,
+      "following": null,
+      "posts_count": 880,
+      "latest_posts": [
+        {
+          "caption": "Новая коллекция в нашем интернет-магазине"
+        }
+      ],
+      "related_handles": [],
+      "is_private": false,
+      "is_business": false,
+      "source": "",
+      "platform": "instagram",
+      "external_id": ""
+    },
+    "card": {
+      "visual_style": [
+        "UNKNOWN: requires image data"
+      ],
+      "palette": [
+        "UNKNOWN"
+      ],
+      "shot_style": [
+        "UNKNOWN"
+      ],
+      "editing_style": [
+        "UNKNOWN"
+      ],
+      "tone": [
+        "UNKNOWN"
+      ],
+      "topics": [
+        "fashion"
+      ],
+      "content_formats": [
+        "reels/posts"
+      ],
+      "audience_signals": [
+        "Russian language"
+      ],
+      "risks": [
+        "Heuristic fallback: visual assessment not confirmed"
+      ],
+      "account_type": "shop",
+      "include_in_portrait": false,
+      "exclusion_reason": "Похож на магазин/бренд по bio",
+      "language_signals": [
+        "ru"
+      ],
+      "geography_signals": [
+        "UNKNOWN"
+      ],
+      "product_role": "wearer",
+      "product_role_evidence": [
+        "В тексте профиля есть fashion/try-on сигналы"
+      ],
+      "summary": "Публичный профиль demo_official_store; темы: fashion.",
+      "confidence": 0.35,
+      "analysis_mode": "heuristic_fallback",
+      "visual_evidence_count": 0,
+      "engagement_median_pct": "UNKNOWN"
+    },
+    "discovery": {
+      "handle": "demo_official_store",
+      "search_query": "synthetic demo",
+      "search_round": 1,
+      "search_rank": 4,
+      "source": "demo",
+      "status": "rejected",
+      "rejection_reason": "Похож на магазин/бренд по bio",
+      "identity": "demo_official_store",
+      "platform": "instagram"
+    }
+  },
+  {
+    "profile": {
+      "username": "demo_food_diary",
+      "url": "https://www.instagram.com/demo_food_diary/",
+      "full_name": "Food Diary",
+      "bio": "Рецепты, кофейни и обзоры ресторанов.",
+      "followers": 21400,
+      "following": null,
+      "posts_count": 410,
+      "latest_posts": [
+        {
+          "caption": "Готовим завтрак за 15 минут"
+        }
+      ],
+      "related_handles": [],
+      "is_private": false,
+      "is_business": false,
+      "source": "",
+      "platform": "instagram",
+      "external_id": ""
+    },
+    "card": {
+      "visual_style": [
+        "UNKNOWN: requires image data"
+      ],
+      "palette": [
+        "UNKNOWN"
+      ],
+      "shot_style": [
+        "UNKNOWN"
+      ],
+      "editing_style": [
+        "UNKNOWN"
+      ],
+      "tone": [
+        "practical"
+      ],
+      "topics": [
+        "UNKNOWN"
+      ],
+      "content_formats": [
+        "reels/posts"
+      ],
+      "audience_signals": [
+        "Russian language"
+      ],
+      "risks": [
+        "Heuristic fallback: visual assessment not confirmed"
+      ],
+      "account_type": "creator",
+      "include_in_portrait": true,
+      "exclusion_reason": "",
+      "language_signals": [
+        "ru"
+      ],
+      "geography_signals": [
+        "UNKNOWN"
+      ],
+      "product_role": "unknown",
+      "product_role_evidence": [
+        "UNKNOWN"
+      ],
+      "summary": "Публичный профиль demo_food_diary; темы: UNKNOWN.",
+      "confidence": 0.35,
+      "analysis_mode": "heuristic_fallback",
+      "visual_evidence_count": 0,
+      "engagement_median_pct": "UNKNOWN"
+    },
+    "discovery": {
+      "handle": "demo_food_diary",
+      "search_query": "synthetic demo",
+      "search_round": 1,
+      "search_rank": 5,
+      "source": "demo",
+      "product_role": "unknown",
+      "product_role_evidence": [
+        "UNKNOWN"
+      ],
+      "status": "rejected",
+      "rejection_reason": "product_role=unknown: автор не показывает продукт в разрешённой роли",
+      "identity": "demo_food_diary",
+      "platform": "instagram"
+    }
+  },
+  {
+    "profile": {
+      "username": "demo_travel_notes",
+      "url": "https://www.instagram.com/demo_travel_notes/",
+      "full_name": "Travel Notes",
+      "bio": "Маршруты, отели и личные заметки из поездок.",
+      "followers": 8700,
+      "following": null,
+      "posts_count": 120,
+      "latest_posts": [
+        {
+          "caption": "Три дня у моря: маршрут и бюджет"
+        }
+      ],
+      "related_handles": [],
+      "is_private": false,
+      "is_business": false,
+      "source": "",
+      "platform": "instagram",
+      "external_id": ""
+    },
+    "card": {
+      "visual_style": [
+        "UNKNOWN: requires image data"
+      ],
+      "palette": [
+        "UNKNOWN"
+      ],
+      "shot_style": [
+        "UNKNOWN"
+      ],
+      "editing_style": [
+        "UNKNOWN"
+      ],
+      "tone": [
+        "UNKNOWN"
+      ],
+      "topics": [
+        "UNKNOWN"
+      ],
+      "content_formats": [
+        "reels/posts"
+      ],
+      "audience_signals": [
+        "Russian language"
+      ],
+      "risks": [
+        "Heuristic fallback: visual assessment not confirmed"
+      ],
+      "account_type": "creator",
+      "include_in_portrait": true,
+      "exclusion_reason": "",
+      "language_signals": [
+        "ru"
+      ],
+      "geography_signals": [
+        "UNKNOWN"
+      ],
+      "product_role": "unknown",
+      "product_role_evidence": [
+        "UNKNOWN"
+      ],
+      "summary": "Публичный профиль demo_travel_notes; темы: UNKNOWN.",
+      "confidence": 0.35,
+      "analysis_mode": "heuristic_fallback",
+      "visual_evidence_count": 0,
+      "engagement_median_pct": "UNKNOWN"
+    },
+    "discovery": {
+      "handle": "demo_travel_notes",
+      "search_query": "synthetic demo",
+      "search_round": 1,
+      "search_rank": 6,
+      "source": "demo",
+      "product_role": "unknown",
+      "product_role_evidence": [
+        "UNKNOWN"
+      ],
+      "status": "rejected",
+      "rejection_reason": "product_role=unknown: автор не показывает продукт в разрешённой роли",
+      "identity": "demo_travel_notes",
+      "platform": "instagram"
+    }
+  }
+]

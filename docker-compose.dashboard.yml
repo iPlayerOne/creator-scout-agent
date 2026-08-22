@@ -1,0 +1,32 @@
+services:
+  creator-scout:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: creator-scout-agent
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      JOB_DB_PATH: /app/output/state/jobs.sqlite3
+      FEEDBACK_DB_PATH: /app/output/state/feedback.sqlite3
+      BENCHMARK_DB_PATH: /app/output/state/benchmark.sqlite3
+    ports:
+      - "127.0.0.1:8088:8080"
+    volumes:
+      - creator-scout-runs:/app/output/web-runs
+      - creator-scout-cache:/app/output/web-cache
+      - creator-scout-telegram:/app/output/telegram
+      - creator-scout-state:/app/output/state
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 768m
+    cpus: 0.8
+
+volumes:
+  creator-scout-runs:
+  creator-scout-cache:
+  creator-scout-telegram:
+  creator-scout-state:

@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Static correctness checks
+        run: python -m ruff check .
+
+      - name: Browser JavaScript syntax
+        run: node --check web/app.js
+
+      - name: Unit and API tests
+        run: python -m unittest discover -p "test_*.py" -v
+
+      - name: Deterministic demo run
+        env:
+          OPENAI_API_KEY: ""
+          APIFY_TOKEN: ""
+        run: >-
+          python main.py --mode demo --no-vision
+          --benchmark-pool-size 20
+          --output-dir output/ci-demo
+
+      - name: Output quality gate
+        run: python scripts/evaluate_run.py --output-dir output/ci-demo
+
+      - name: Build production container
+        if: matrix.python-version == '3.12'
+        run: docker build --tag creator-scout:ci .
+
+      - name: Upload evaluated demo
+        if: matrix.python-version == '3.12'
+        uses: actions/upload-artifact@v4
+        with:
+          name: evaluated-demo
+          path: |
+            output/ci-demo/results.csv
+            output/ci-demo/evaluation.json
+            output/ci-demo/run_manifest.json
+          retention-days: 7
