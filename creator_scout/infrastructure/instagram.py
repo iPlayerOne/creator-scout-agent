@@ -8,8 +8,20 @@ from collections.abc import Callable
 from urllib.parse import urlencode
 
 INSTAGRAM_RESERVED_PATHS = {
-    "accounts", "about", "developer", "directory", "explore", "legal",
-    "p", "press", "privacy", "reel", "reels", "stories", "terms", "tv",
+    "accounts",
+    "about",
+    "developer",
+    "directory",
+    "explore",
+    "legal",
+    "p",
+    "press",
+    "privacy",
+    "reel",
+    "reels",
+    "stories",
+    "terms",
+    "tv",
 }
 
 
@@ -97,8 +109,10 @@ def contextualize_search_query(term: str, target_languages: str, target_geograph
             query += " русский"
     primary_geography = geography_values[0] if geography_values else ""
     geography_aliases = {
-        "russia": "Россия", "russian federation": "Россия",
-        "kazakhstan": "Казахстан", "belarus": "Беларусь",
+        "russia": "Россия",
+        "russian federation": "Россия",
+        "kazakhstan": "Казахстан",
+        "belarus": "Беларусь",
     }
     safe_geography = geography_aliases.get(primary_geography.casefold(), primary_geography)
     if safe_geography and len(safe_geography.split()) <= 2 and "market" not in safe_geography.casefold():

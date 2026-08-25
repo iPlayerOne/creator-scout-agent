@@ -8,8 +8,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-ACTIVE_STATUSES = {"queued", "running"}
-TERMINAL_STATUSES = {"completed", "failed", "interrupted"}
+from .lifecycle import ensure_status_transition
+
+SCHEMA_VERSION = 2
 
 
 def _now_iso() -> str:
@@ -46,12 +47,27 @@ class JobRepository:
                     idempotency_key TEXT UNIQUE,
                     retry_of TEXT,
                     client_ip TEXT NOT NULL,
+                    error_code TEXT,
+                    error_category TEXT,
+                    retryable INTEGER,
                     created_at TEXT NOT NULL,
                     updated_at TEXT NOT NULL
                 );
                 CREATE INDEX IF NOT EXISTS jobs_status_idx ON jobs(status);
                 """
             )
+            columns = {
+                row["name"]
+                for row in connection.execute("PRAGMA table_info(jobs)").fetchall()
+            }
+            for name, declaration in (
+                ("error_code", "TEXT"),
+                ("error_category", "TEXT"),
+                ("retryable", "INTEGER"),
+            ):
+                if name not in columns:
+                    connection.execute(f"ALTER TABLE jobs ADD COLUMN {name} {declaration}")
+            connection.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
 
     @staticmethod
     def _decode(row: sqlite3.Row | None) -> dict[str, Any] | None:
@@ -62,6 +78,8 @@ class JobRepository:
         result_json = item.pop("result_json")
         item["result"] = json.loads(result_json) if result_json else None
         item["log"] = json.loads(item.pop("log_json"))
+        if item.get("retryable") is not None:
+            item["retryable"] = bool(item["retryable"])
         return item
 
     def create(
@@ -107,7 +125,7 @@ class JobRepository:
             row = connection.execute(
                 """
                 SELECT * FROM jobs
-                WHERE status = 'completed' AND result_json IS NOT NULL
+                WHERE status IN ('completed', 'degraded') AND result_json IS NOT NULL
                 ORDER BY updated_at DESC
                 LIMIT 1
                 """
@@ -120,7 +138,7 @@ class JobRepository:
             rows = connection.execute(
                 """
                 SELECT * FROM jobs
-                WHERE status = 'completed' AND result_json IS NOT NULL
+                WHERE status IN ('completed', 'degraded') AND result_json IS NOT NULL
                 ORDER BY updated_at DESC
                 LIMIT ?
                 """,
@@ -139,7 +157,10 @@ class JobRepository:
         return row is not None
 
     def update(self, job_id: str, **changes: Any) -> dict[str, Any]:
-        allowed = {"status", "stage", "message", "result"}
+        allowed = {
+            "status", "stage", "message", "result",
+            "error_code", "error_category", "retryable",
+        }
         unknown = set(changes) - allowed
         if unknown:
             raise ValueError(f"unsupported job fields: {sorted(unknown)}")
@@ -148,11 +169,21 @@ class JobRepository:
         for key, value in changes.items():
             column = "result_json" if key == "result" else key
             assignments.append(f"{column} = ?")
-            values.append(json.dumps(value, ensure_ascii=False) if key == "result" else value)
+            if key == "result":
+                values.append(json.dumps(value, ensure_ascii=False))
+            elif key == "retryable" and value is not None:
+                values.append(int(bool(value)))
+            else:
+                values.append(value)
         assignments.append("updated_at = ?")
         values.append(_now_iso())
         values.append(job_id)
         with self._connect() as connection:
+            if "status" in changes:
+                row = connection.execute("SELECT status FROM jobs WHERE id = ?", (job_id,)).fetchone()
+                if row is None:
+                    raise KeyError(job_id)
+                ensure_status_transition(str(row["status"]), str(changes["status"]))
             cursor = connection.execute(
                 f"UPDATE jobs SET {', '.join(assignments)} WHERE id = ?",
                 values,

@@ -40,6 +40,7 @@ def build_context(project_dir: Path) -> ApiContext:
             max_run_seconds=settings.max_run_seconds,
             candidate_limit=settings.candidate_limit,
             search_rounds=settings.search_rounds,
+            queries_per_round=settings.queries_per_round,
             min_results=settings.min_results,
             enabled_platforms=settings.enabled_platforms,
             fresh_runs=settings.fresh_runs,

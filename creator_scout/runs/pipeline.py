@@ -3,34 +3,31 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
-import json
 import re
-import sys
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Callable
 
-from ..analysis.service import Analyzer
+from ..analysis import PortraitBuilder, ProfileAnalyzer, ReferenceCurator, analyze_reference_base
 from ..core.config import ScoutSettings
-from ..core.domain import (
-    Profile,
-    display_profile_handle,
-    profile_content_fingerprint,
-    profile_identity,
-)
+from ..core.domain import display_profile_handle
 from ..discovery import DiscoveryFactories, discover_candidates
 from ..infrastructure.cache import Cache
 from ..infrastructure.instagram import (
     load_seed_handles as _load_seed_handles,
 )
 from ..infrastructure.instagram import parse_candidate_handles
+from ..infrastructure.llm import LLMGateway
 from ..infrastructure.providers import ApifyProvider
 from ..infrastructure.runtime import http_text, load_env_file, now_iso
+from ..infrastructure.usage import UsageLedger
+from ..outreach import OfferWriter
 from ..ports.contracts import ProfileProviderPort
+from ..ports.progress import RunStage, stderr_progress_reporter
+from ..ranking.matching import CandidateMatcher
 from ..ranking.selection import CandidateSelector, SelectionPolicy
 from .artifacts import RunArtifacts
 from .fixtures import demo_profiles
@@ -48,30 +45,6 @@ def load_seed_handles(sheet_url: str, sheet_name: str) -> tuple[list[str], list[
     return _load_seed_handles(sheet_url, sheet_name, http_text)
 
 
-def reference_analysis_fingerprint(
-    profiles: list[Profile],
-    *,
-    analyzer_signature: str,
-    vision: bool,
-    platforms: set[str],
-) -> str:
-    payload = {
-        "version": 1,
-        "analyzer_signature": analyzer_signature,
-        "vision": vision,
-        "platforms": sorted(platforms),
-        "profiles": [
-            {
-                "identity": profile_identity(profile),
-                "content": profile_content_fingerprint(profile),
-            }
-            for profile in profiles
-        ],
-    }
-    encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"))
-    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
-
-
 def run(
     args: argparse.Namespace,
     dependencies: PipelineDependencies | None = None,
@@ -82,6 +55,18 @@ def run(
     project_dir = Path(__file__).resolve().parents[2]
     load_env_file(project_dir / ".env")
     settings = ScoutSettings.from_env()
+    # Explicit CLI overrides make model experiments reproducible without
+    # editing .env or leaking experiment state into the dashboard process.
+    settings = replace(
+        settings,
+        profile_model=(getattr(args, "profile_model", "") or settings.profile_model),
+        judge_model=(getattr(args, "judge_model", "") or settings.judge_model),
+        copy_model=(getattr(args, "copy_model", "") or settings.copy_model),
+    )
+    # Demo is a deterministic, offline smoke-test contract. A configured key
+    # must not silently turn it into a paid or network-dependent run.
+    if args.mode == "demo":
+        settings = replace(settings, openai_api_key="", apify_token="")
     target_languages = args.target_languages or settings.target_languages or settings.target_language
     target_geography = args.target_geography or settings.target_geography
     enabled_platforms = {
@@ -96,11 +81,30 @@ def run(
     shared_cache_dir = Path(args.cache_dir).resolve() if args.cache_dir else None
     cache = Cache(output_dir, fresh=args.fresh, cache_dir=shared_cache_dir)
     issues: list[dict[str, str]] = []
-    analyzer = Analyzer(target_languages, target_geography, settings)
+    usage = UsageLedger()
+    gateway = LLMGateway(settings, usage, cache)
+    profile_analyzer = ProfileAnalyzer(
+        target_languages,
+        target_geography,
+        settings,
+        gateway=gateway,
+    )
+    reference_curator = ReferenceCurator(gateway, judge_model=settings.judge_model)
+    portrait_builder = PortraitBuilder(
+        gateway,
+        judge_model=settings.judge_model,
+        target_languages=target_languages,
+        target_geography=target_geography,
+    )
+    matcher = CandidateMatcher(
+        gateway,
+        target_languages=target_languages,
+        target_geography=target_geography,
+        judge_model=settings.judge_model,
+    )
+    offer_writer = OfferWriter(gateway, settings)
 
-    def progress(message: str) -> None:
-        if args.verbose:
-            print(f"[progress] {message}", file=sys.stderr, flush=True)
+    progress = stderr_progress_reporter(args.verbose)
 
     if args.mode == "demo":
         all_profiles = demo_profiles()
@@ -112,7 +116,7 @@ def run(
         provider = None
         supplied_handles: list[str] = []
     else:
-        progress("читаю исходную таблицу")
+        progress.emit(RunStage.INPUT, "читаю исходную таблицу")
         token = settings.apify_token
         if not token:
             raise RuntimeError(
@@ -122,6 +126,9 @@ def run(
         if supplied_seed_handles:
             valid_handles = supplied_seed_handles
             source_label = "manual Instagram profile list"
+        elif args.use_cached_seeds and cache.seed_profiles():
+            valid_handles = [profile.username for profile in cache.seed_profiles()]
+            source_label = "cached reference profiles"
         else:
             if not args.sheet_url:
                 raise RuntimeError("For live mode provide --sheet-url, --seed-handles, or DEFAULT_SHEET_URL")
@@ -129,6 +136,9 @@ def run(
             issues.extend(input_issues)
             source_label = args.sheet_url
         provider = dependencies.profile_provider(token, args.actor_id)
+        attach_usage = getattr(provider, "attach_usage", None)
+        if callable(attach_usage):
+            attach_usage(usage)
         if args.use_cached_seeds:
             seed_profiles = cache.seed_profiles()
             if not seed_profiles:
@@ -136,7 +146,12 @@ def run(
             cached_names = {profile.username for profile in seed_profiles}
             missing_seed_handles = [handle for handle in valid_handles if handle not in cached_names]
             if missing_seed_handles:
-                progress(f"дополучаю {len(missing_seed_handles)} отсутствующих референсов")
+                progress.emit(
+                    RunStage.ENRICHMENT,
+                    f"дополучаю {len(missing_seed_handles)} отсутствующих референсов",
+                    total=len(missing_seed_handles),
+                    provider="Apify",
+                )
                 fetched_seeds, provider_issues = provider.profiles(missing_seed_handles)
                 issues.extend(provider_issues)
                 private_seeds = [profile for profile in fetched_seeds if profile.is_private]
@@ -150,11 +165,22 @@ def run(
                 )
                 seed_profiles.extend(profile for profile in fetched_seeds if not profile.is_private)
                 cache.add_seed_profiles(seed_profiles)
-            progress(f"использую {len(seed_profiles)} референсов из кэша/дополнения")
+            progress.emit(
+                RunStage.ENRICHMENT,
+                f"использую {len(seed_profiles)} референсов из кэша/дополнения",
+                processed=len(seed_profiles),
+                total=len(valid_handles),
+                provider="cache",
+            )
         else:
             source_handles = valid_handles[args.seed_offset :]
             limit = source_handles if args.seed_limit == 0 else source_handles[: args.seed_limit]
-            progress(f"получаю {len(limit)} референсов через Apify")
+            progress.emit(
+                RunStage.ENRICHMENT,
+                f"получаю {len(limit)} референсов через Apify",
+                total=len(limit),
+                provider="Apify",
+            )
             seed_profiles, provider_issues = provider.profiles(limit)
             issues.extend(provider_issues)
             private_seeds = [profile for profile in seed_profiles if profile.is_private]
@@ -172,110 +198,34 @@ def run(
         suffix = f" Причина: {details}" if details else ""
         raise RuntimeError(f"Провайдер вернул {len(seed_profiles)} публичных референсов; нужно минимум 2.{suffix}")
 
-    all_seed_profiles = list(seed_profiles)
-    reference_fingerprint = reference_analysis_fingerprint(
-        seed_profiles,
-        analyzer_signature=analyzer.reference_analysis_signature(),
+    reference_analysis = analyze_reference_base(
+        profiles=seed_profiles,
+        profile_analyzer=profile_analyzer,
+        reference_curator=reference_curator,
+        portrait_builder=portrait_builder,
+        cache=cache,
         vision=not args.no_vision,
         platforms=enabled_platforms,
+        target_languages=target_languages,
+        target_geography=target_geography,
+        workers=settings.analysis_workers,
+        progress=progress,
     )
-    cached_reference_analysis = cache.load_reference_analysis(reference_fingerprint)
-    cache_is_usable = bool(
-        cached_reference_analysis
-        and isinstance(cached_reference_analysis.get("all_seed_cards"), list)
-        and len(cached_reference_analysis["all_seed_cards"]) == len(seed_profiles)
-        and isinstance(cached_reference_analysis.get("include_flags"), list)
-        and len(cached_reference_analysis["include_flags"]) == len(seed_profiles)
-        and isinstance(cached_reference_analysis.get("exclusion_reasons"), list)
-        and len(cached_reference_analysis["exclusion_reasons"]) == len(seed_profiles)
-        and isinstance(cached_reference_analysis.get("portrait"), dict)
-        and isinstance(cached_reference_analysis.get("cluster_summary"), str)
-        and (analyzer.client is None or cached_reference_analysis.get("quality") == "llm")
-    )
-    if cache_is_usable:
-        progress(f"анализирую {len(seed_profiles)} референсов: использую сохранённый результат")
-        all_seed_cards = cached_reference_analysis["all_seed_cards"]
-        include_flags = cached_reference_analysis["include_flags"]
-        exclusion_reasons = cached_reference_analysis["exclusion_reasons"]
-        cluster_summary = cached_reference_analysis["cluster_summary"]
-        cached_portrait = cached_reference_analysis["portrait"]
-    else:
-        progress(f"анализирую {len(seed_profiles)} референсов моделью {analyzer.model}")
-        analysis_workers = settings.analysis_workers
-        with ThreadPoolExecutor(max_workers=analysis_workers, thread_name_prefix="profile-analysis") as executor:
-            all_seed_cards = list(
-                executor.map(
-                    lambda profile: analyzer.profile_card(profile, cache, vision=not args.no_vision),
-                    seed_profiles,
-                )
-            )
-        progress("динамически отделяю креаторов от брендов и выбросов")
-        include_flags, exclusion_reasons, cluster_summary = analyzer.curate_references(
-            seed_profiles,
-            all_seed_cards,
-        )
-        cached_portrait = None
-    curated_profiles: list[Profile] = []
-    curated_cards: list[dict[str, Any]] = []
-    seed_audit_records: list[dict[str, Any]] = []
-    for profile, card, include, reason in zip(seed_profiles, all_seed_cards, include_flags, exclusion_reasons):
-        seed_audit_records.append(
-            {
-                "profile": asdict(profile),
-                "card": card,
-                "included_in_portrait": include,
-                "decision_reason": reason,
-            }
-        )
-        if include:
-            curated_profiles.append(profile)
-            curated_cards.append(card)
-        else:
-            issues.append(
-                {
-                    "row": "",
-                    "value": f"@{profile.username}",
-                    "reason": f"Динамический фильтр референсов: {reason or card.get('exclusion_reason') or 'выброс'}",
-                }
-            )
-    seed_profiles, seed_cards = curated_profiles, curated_cards
-    if len(seed_profiles) < 2:
-        raise RuntimeError("После динамической очистки осталось меньше двух референсных креаторов")
-    if cached_portrait:
-        progress("собираю портрет базы: использую сохранённый результат")
-        portrait = dict(cached_portrait)
-    else:
-        progress("собираю портрет базы")
-        portrait = analyzer.portrait(seed_cards)
-        portrait["target_languages"] = target_languages
-        portrait["target_geography"] = target_geography
-        portrait["enabled_platforms"] = sorted(enabled_platforms)
-        portrait["dominant_cluster_summary"] = cluster_summary
-        reference_quality = (
-            "llm"
-            if portrait.get("analysis_mode") == "llm"
-            and not cluster_summary.startswith("Fallback:")
-            and all(str(card.get("analysis_mode", "")).startswith("llm_") for card in all_seed_cards)
-            else "heuristic"
-        )
-        if analyzer.client is None or reference_quality == "llm":
-            cache.save_reference_analysis(
-                reference_fingerprint,
-                {
-                    "all_seed_cards": all_seed_cards,
-                    "include_flags": include_flags,
-                    "exclusion_reasons": exclusion_reasons,
-                    "cluster_summary": cluster_summary,
-                    "portrait": portrait,
-                    "quality": reference_quality,
-                },
-            )
+    all_seed_profiles = reference_analysis.all_profiles
+    seed_profiles = reference_analysis.curated_profiles
+    seed_cards = reference_analysis.curated_cards
+    seed_audit_records = reference_analysis.audit_records
+    portrait = reference_analysis.portrait
+    issues.extend(reference_analysis.exclusions)
 
     provenance: dict[str, dict[str, Any]] = {}
     input_usernames = set(valid_handles)
 
     selector = CandidateSelector(
-        analyzer=analyzer,
+        profile_analyzer=profile_analyzer,
+        matcher=matcher,
+        target_languages=target_languages,
+        target_geography=target_geography,
         cache=cache,
         seed_profiles=seed_profiles,
         seed_cards=seed_cards,
@@ -283,11 +233,16 @@ def run(
         provenance=provenance,
         policy=SelectionPolicy(
             top=args.top,
-            min_fit=args.min_fit,
+            # Offline demo has no visual input by design, so deterministic
+            # scoring caps it at 64. Live thresholds remain untouched.
+            min_fit=min(args.min_fit, 64.0) if args.mode == "demo" else args.min_fit,
             min_confidence=args.min_confidence,
             min_results=args.min_results,
             no_vision=args.no_vision,
             allowed_product_roles=frozenset(allowed_product_roles),
+            allow_fallback_finalists=args.mode == "demo",
+            require_visual_evidence=args.mode == "live" and not args.no_vision,
+            require_post_evidence=args.mode == "live",
         ),
         workers=settings.analysis_workers,
         progress=progress,
@@ -325,6 +280,7 @@ def run(
             seed_profiles=seed_profiles,
             project_dir=project_dir,
             factories=dependencies.discovery,
+            usage=usage,
         )
     finalists = selector.finalists()
     # Offers are generated only for the shortlisted profiles, not for every
@@ -333,8 +289,12 @@ def run(
 
     def draft_offer(finalist: dict[str, Any]) -> str:
         profile = profile_by_url[finalist["profile_url"]]
-        progress(f"пишу оффер для {profile.platform}: {display_profile_handle(profile)}")
-        return analyzer.offer(
+        progress.emit(
+            RunStage.OFFERS,
+            f"пишу оффер для {profile.platform}: {display_profile_handle(profile)}",
+            provider="OpenAI" if profile_analyzer.client else "fallback",
+        )
+        return offer_writer.draft(
             profile,
             finalist["why_fits"],
             finalist["evidence"],
@@ -351,7 +311,7 @@ def run(
         for finalist, offer in zip(finalists, offers):
             finalist["offer_draft"] = offer
 
-    progress("записываю итоговые файлы")
+    progress.emit(RunStage.EXPORT, "записываю итоговые файлы")
 
     RunArtifacts(
         args=args,
@@ -362,9 +322,9 @@ def run(
         source_label=source_label,
         enabled_platforms=enabled_platforms,
         models={
-            "profile": analyzer.model,
-            "judge": analyzer.judge_model,
-            "copy": analyzer.copy_model,
+            "profile": settings.profile_model,
+            "judge": settings.judge_model,
+            "copy": settings.copy_model,
         },
         valid_handles=valid_handles,
         issues=issues,
@@ -375,6 +335,7 @@ def run(
         finalists=finalists,
         portrait=portrait,
         provenance=provenance,
+        usage=usage.snapshot(),
     ).write()
     print(f"Done. Results: {output_dir / 'results.csv'}")
     print(f"Report:  {output_dir / 'run_report.md'}")

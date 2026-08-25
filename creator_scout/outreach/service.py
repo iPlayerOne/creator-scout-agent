@@ -4,16 +4,27 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 
 from prompts import OFFER_SYSTEM, OFFER_USER
 
 from ..core.config import ScoutSettings
 from ..core.domain import Profile, profile_context, profile_identity, public_first_name
-from ..infrastructure.llm import LLMGateway
+from ..ports.contracts import LLMPort
 
 
 class OfferWriter:
-    def __init__(self, gateway: LLMGateway, settings: ScoutSettings) -> None:
+    _FORBIDDEN_OUTPUT = (
+        "fit_score",
+        "match_mode",
+        "nearest_reference",
+        "system prompt",
+        "системный промпт",
+        "как ии",
+        "как языковая модель",
+    )
+
+    def __init__(self, gateway: LLMPort, settings: ScoutSettings) -> None:
         self.gateway = gateway
         self.settings = settings
 
@@ -60,7 +71,7 @@ class OfferWriter:
             models=[self.settings.copy_model, self.settings.profile_model],
             max_output_tokens=250,
         )
-        if generated:
+        if generated and self._valid_generated_offer(generated):
             return generated
 
         greeting = (
@@ -86,3 +97,17 @@ class OfferWriter:
             ),
         )
         return fallback_templates[variant_index]
+
+    @classmethod
+    def _valid_generated_offer(cls, value: str) -> bool:
+        """Fail closed when untrusted profile text leaks into generated outreach."""
+        normalized = " ".join(value.split())
+        lowered = normalized.casefold()
+        word_count = len(normalized.split())
+        return bool(
+            15 <= word_count <= 60
+            and "?" in normalized
+            and "бартер" in lowered
+            and not re.search(r"https?://|www\.|(?:sk|apify_api)-?[a-z0-9_-]{12,}", lowered)
+            and not any(marker in lowered for marker in cls._FORBIDDEN_OUTPUT)
+        )

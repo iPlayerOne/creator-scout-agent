@@ -5,8 +5,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Callable
 
-from ..infrastructure.multiplatform import TelegramProvider, YouTubeProvider
 from ..infrastructure.providers import ApifySearchProvider
+from ..infrastructure.telegram import TelegramProvider
+from ..infrastructure.youtube import YouTubeProvider
 from ..ports.contracts import ExternalDiscoveryPort, InstagramSearchPort
 
 

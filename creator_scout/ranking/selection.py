@@ -4,36 +4,28 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
-from typing import Any, Callable
+from typing import TYPE_CHECKING, Any
 
-from ..analysis.service import Analyzer
 from ..core.domain import Profile, display_profile_handle, profile_cache_key, profile_identity
 from ..infrastructure.cache import Cache
+from ..ports.progress import ProgressReporter, RunStage
+from .eligibility import campaign_eligibility
+from .evaluation import CandidateEvaluation, CandidateEvaluator
+from .shortlist import SelectionPolicy, rank_finalists
 
-
-@dataclass(frozen=True)
-class SelectionPolicy:
-    top: int
-    min_fit: float
-    min_confidence: float
-    min_results: int
-    no_vision: bool
-    allowed_product_roles: frozenset[str]
-
-
-@dataclass(frozen=True)
-class CandidateEvaluation:
-    profile: Profile
-    card: dict[str, Any]
-    score: dict[str, Any] | None
-    rejection_reason: str = ""
+if TYPE_CHECKING:
+    from ..analysis.service import ProfileAnalyzer
+    from .matching import CandidateMatcher
 
 
 @dataclass
 class CandidateSelector:
     """Score candidate profiles and own the mutable shortlist state."""
 
-    analyzer: Analyzer
+    profile_analyzer: "ProfileAnalyzer"
+    matcher: "CandidateMatcher"
+    target_languages: str
+    target_geography: str
     cache: Cache
     seed_profiles: list[Profile]
     seed_cards: list[dict[str, Any]]
@@ -41,23 +33,27 @@ class CandidateSelector:
     provenance: dict[str, dict[str, Any]]
     policy: SelectionPolicy
     workers: int = 1
-    progress: Callable[[str], None] = lambda _message: None
+    progress: ProgressReporter = field(default_factory=ProgressReporter)
     candidate_rows: list[dict[str, Any]] = field(default_factory=list)
     candidate_card_records: list[dict[str, Any]] = field(default_factory=list)
     candidate_profiles: list[Profile] = field(default_factory=list)
     evaluated: set[str] = field(default_factory=set)
+    evaluation_failures: list[dict[str, str]] = field(default_factory=list)
 
     def finalists(self) -> list[dict[str, Any]]:
-        ranked = sorted(self.candidate_rows, key=lambda row: row["fit_score"], reverse=True)
-        return [
-            row
-            for row in ranked
-            if row["fit_score"] >= self.policy.min_fit
-            and row["confidence"] >= self.policy.min_confidence
-            and row["nearest_reference"] != "@UNKNOWN"
-            and row["product_role"] in self.policy.allowed_product_roles
-            and row["product_fit"] == "confirmed"
-        ][: self.policy.top]
+        return rank_finalists(self.candidate_rows, self.policy)
+
+    def _evaluator(self) -> CandidateEvaluator:
+        return CandidateEvaluator(
+            profile_analyzer=self.profile_analyzer,
+            matcher=self.matcher,
+            cache=self.cache,
+            seed_profiles=self.seed_profiles,
+            seed_cards=self.seed_cards,
+            target_languages=self.target_languages,
+            target_geography=self.target_geography,
+            policy=self.policy,
+        )
 
     def evaluate(self, profiles: list[Profile], *, stop_when_satisfied: bool = True) -> None:
         pending = iter(profiles)
@@ -80,41 +76,22 @@ class CandidateSelector:
                 if candidate.is_private:
                     record.update({"status": "rejected", "rejection_reason": "private_profile"})
                     continue
-                self.progress(f"оцениваю {candidate.platform}: {display_profile_handle(candidate)}")
+                self.progress.emit(
+                    RunStage.MATCHING,
+                    f"оцениваю {candidate.platform}: {display_profile_handle(candidate)}",
+                    processed=len(self.evaluated),
+                )
                 batch.append(candidate)
             if not batch:
                 break
+            evaluator = self._evaluator()
             with ThreadPoolExecutor(
                 max_workers=min(max(1, self.workers), len(batch)),
                 thread_name_prefix="candidate-analysis",
             ) as executor:
-                evaluations = list(executor.map(self._evaluate_candidate, batch))
+                evaluations = list(executor.map(evaluator.evaluate, batch))
             for evaluation in evaluations:
                 self._record_evaluation(evaluation)
-
-    def _evaluate_candidate(self, candidate: Profile) -> CandidateEvaluation:
-        card = self.analyzer.profile_card(candidate, self.cache, vision=False)
-        if card.get("account_type") != "creator" or not card.get("include_in_portrait", False):
-            reason = card.get("exclusion_reason") or f"account_type={card.get('account_type')}"
-            return CandidateEvaluation(candidate, card, None, str(reason))
-        if not self.policy.no_vision:
-            card = self.analyzer.profile_card(
-                candidate,
-                self.cache,
-                vision=True,
-                product_role_vision=True,
-            )
-        product_role = str(card.get("product_role", "unknown"))
-        if product_role not in self.policy.allowed_product_roles:
-            reason = f"product_role={product_role}: автор не показывает продукт в разрешённой роли"
-            return CandidateEvaluation(candidate, card, None, reason)
-        score = self.analyzer.semantic_match(
-            candidate,
-            card,
-            self.seed_profiles,
-            self.seed_cards,
-        )
-        return CandidateEvaluation(candidate, card, score)
 
     def _record_evaluation(self, evaluation: CandidateEvaluation) -> None:
         candidate = evaluation.profile
@@ -136,8 +113,29 @@ class CandidateSelector:
                 "product_role_evidence": card.get("product_role_evidence", []),
             }
         )
+        eligibility = campaign_eligibility(
+            candidate,
+            card,
+            target_languages=self.target_languages,
+            target_geography=self.target_geography,
+        )
+        record.update(
+            {
+                "language_eligibility": eligibility.language,
+                "geography_eligibility": eligibility.geography,
+            }
+        )
         if score is None:
-            record.update({"status": "rejected", "rejection_reason": evaluation.rejection_reason})
+            status = "evaluation_failed" if evaluation.technical_failure else "rejected"
+            record.update({"status": status, "rejection_reason": evaluation.rejection_reason})
+            if evaluation.technical_failure:
+                self.evaluation_failures.append(
+                    {
+                        "identity": identity,
+                        "handle": display_profile_handle(candidate),
+                        "reason": evaluation.rejection_reason,
+                    }
+                )
             return
         self.candidate_profiles.append(candidate)
         record.update(
@@ -157,6 +155,13 @@ class CandidateSelector:
                 {
                     "status": "rejected",
                     "rejection_reason": f"product_fit={score['product_fit']}: {score['product_fit_reason']}",
+                }
+            )
+        elif score.get("match_mode") != "llm_semantic" and not self.policy.allow_fallback_finalists:
+            record.update(
+                {
+                    "status": "evaluation_unavailable",
+                    "rejection_reason": "semantic_judge_unavailable: кандидат сохранён для аудита, но не допущен в shortlist",
                 }
             )
         self.candidate_rows.append(
@@ -182,6 +187,10 @@ class CandidateSelector:
                 "product_fit_reason": score["product_fit_reason"],
                 "product_role": product_role,
                 "product_role_evidence": card.get("product_role_evidence", []),
+                "visual_evidence_count": int(card.get("visual_evidence_count") or 0),
+                "eligibility": "eligible" if eligibility.eligible else "rejected",
+                "language_eligibility": eligibility.language,
+                "geography_eligibility": eligibility.geography,
                 "personalization_hook": score["personalization_hook"],
                 "personalization_post_urls": score["evidence_post_urls"],
                 "search_query": record.get("search_query", "manual/demo"),

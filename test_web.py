@@ -99,11 +99,17 @@ class DashboardTests(unittest.TestCase):
     def test_health_and_static_page(self):
         self.assertEqual(self.client.get("/health").json(), {"status": "ok"})
         self.assertIn("default_source_configured", self.client.get("/api/config").json())
+        self.assertIn("CreatorScoutApi", self.client.get("/api-client.js").text)
+        self.assertIn("CreatorScoutCandidates", self.client.get("/candidate-view.js").text)
+        self.assertIn("CreatorScoutBenchmark", self.client.get("/benchmark-view.js").text)
         page = self.client.get("/")
         self.assertEqual(page.status_code, 200)
         self.assertIn("Creator Scout", page.text)
         self.assertNotIn("Demo Fashion Brand", page.text)
         self.assertIn("Запустить анализ", page.text)
+        self.assertLess(page.text.index("api-client.js"), page.text.index("app.js"))
+        self.assertLess(page.text.index("app.js"), page.text.index("candidate-view.js"))
+        self.assertLess(page.text.index("app.js"), page.text.index("benchmark-view.js"))
 
     def test_default_source_requires_configuration(self):
         service = web_app.context.runs

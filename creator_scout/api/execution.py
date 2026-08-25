@@ -6,11 +6,13 @@ import json
 import os
 import subprocess
 import sys
-import time
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
+from ..ports.progress import parse_run_event
+from ..runs.errors import classify_exception
 from ..runs.jobs import JobRepository
 
 
@@ -23,32 +25,13 @@ class DashboardRunConfig:
     max_run_seconds: int
     candidate_limit: int
     search_rounds: int
+    queries_per_round: int
     min_results: int
     enabled_platforms: str
     fresh_runs: bool
     use_cached_seeds: bool
     reuse_cached_candidates: bool
     benchmark_pool_size: int
-
-
-def progress_stage(line: str) -> tuple[str, str] | None:
-    mapping = [
-        ("читаю исходную", "input"),
-        ("получаю", "enrichment"),
-        ("дополучаю", "enrichment"),
-        ("анализирую", "enrichment"),
-        ("динамически", "curation"),
-        ("собираю портрет", "portrait"),
-        ("поиск", "discovery"),
-        ("оцениваю", "matching"),
-        ("пишу оффер", "offers"),
-        ("записываю", "export"),
-    ]
-    lowered = line.casefold()
-    for marker, stage in mapping:
-        if marker in lowered:
-            return stage, line.replace("[progress]", "").strip()
-    return None
 
 
 class DashboardRunExecutor:
@@ -82,7 +65,7 @@ class DashboardRunExecutor:
             "--candidate-limit", str(config.candidate_limit),
             "--search-limit", "5",
             "--search-rounds", str(config.search_rounds),
-            "--queries-per-round", "3",
+            "--queries-per-round", str(config.queries_per_round),
             "--min-results", str(config.min_results),
             "--platforms", config.enabled_platforms,
             "--target-languages", payload.target_languages,
@@ -124,8 +107,8 @@ class DashboardRunExecutor:
         output_dir = self.config.web_runs_dir / job_id
         command = self.build_command(job_id, request_payload, handles, sheet_url)
         self.repository.update(job_id, status="running", stage="input", message="Проверяем исходную базу")
-        started = time.monotonic()
         last_error = ""
+        timed_out = threading.Event()
         try:
             process = subprocess.Popen(
                 command,
@@ -136,32 +119,71 @@ class DashboardRunExecutor:
                 bufsize=1,
                 env=os.environ.copy(),
             )
-            assert process.stdout is not None
-            for line in process.stdout:
-                clean_line = line.strip()
-                if not clean_line:
-                    continue
-                if clean_line.startswith("ERROR:"):
-                    last_error = clean_line.removeprefix("ERROR:").strip()
-                self.repository.append_log(job_id, clean_line)
-                update = progress_stage(clean_line)
-                if update:
-                    self.repository.update(job_id, stage=update[0], message=update[1])
-                if time.monotonic() - started > self.config.max_run_seconds:
+            def terminate_on_timeout() -> None:
+                if process.poll() is None:
+                    timed_out.set()
                     process.terminate()
-                    raise TimeoutError("Запуск превысил допустимое время.")
+                    def force_kill() -> None:
+                        if process.poll() is None:
+                            process.kill()
+                    kill_timer = threading.Timer(5, force_kill)
+                    kill_timer.daemon = True
+                    kill_timer.start()
+
+            watchdog = threading.Timer(self.config.max_run_seconds, terminate_on_timeout)
+            watchdog.daemon = True
+            watchdog.start()
+            assert process.stdout is not None
+            try:
+                for line in process.stdout:
+                    clean_line = line.strip()
+                    if not clean_line:
+                        continue
+                    event = parse_run_event(clean_line)
+                    if event is not None:
+                        self.repository.append_log(job_id, event.message)
+                        self.repository.update(
+                            job_id,
+                            stage=event.stage.value,
+                            message=event.message,
+                        )
+                        continue
+                    if clean_line.startswith("ERROR:"):
+                        last_error = clean_line.removeprefix("ERROR:").strip()
+                    self.repository.append_log(job_id, clean_line)
+            finally:
+                watchdog.cancel()
+            if timed_out.is_set():
+                try:
+                    process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                raise TimeoutError("Запуск превысил допустимое время и был остановлен.")
             if process.wait() != 0:
                 raise RuntimeError(
                     last_error
                     or "Агент завершил запуск с ошибкой. Подробности сохранены в журнале."
                 )
             result = self.result_builder(output_dir, job_id)
+            degraded = result.get("quality_gate", {}).get("status") == "degraded"
             self.repository.update(
                 job_id,
-                status="completed",
+                status="degraded" if degraded else "completed",
                 stage="completed",
-                message=f"Готово: {len(result['candidates'])} финалистов",
+                message=(
+                    f"Готово с ограничениями: {len(result['candidates'])} финалистов"
+                    if degraded else f"Готово: {len(result['candidates'])} финалистов"
+                ),
                 result=result,
             )
         except Exception as error:
-            self.repository.update(job_id, status="failed", stage="failed", message=str(error))
+            failure = classify_exception(error)
+            self.repository.update(
+                job_id,
+                status="failed",
+                stage="failed",
+                message=failure.message,
+                error_code=failure.code,
+                error_category=failure.category.value,
+                retryable=failure.retryable,
+            )

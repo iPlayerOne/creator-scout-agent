@@ -117,7 +117,15 @@ def build_result_payload(
     portrait = json.loads((output_dir / "portrait.json").read_text(encoding="utf-8"))
     cards_path = output_dir / "profile_cards.json"
     profile_cards = json.loads(cards_path.read_text(encoding="utf-8")) if cards_path.exists() else []
-
+    candidate_cards_path = output_dir / "candidate_cards.json"
+    candidate_cards = json.loads(candidate_cards_path.read_text(encoding="utf-8")) if candidate_cards_path.exists() else []
+    candidate_records_by_url = {
+        str(record.get("profile", {}).get("url") or "").rstrip("/"): record
+        for record in candidate_cards
+        if isinstance(record, dict) and isinstance(record.get("profile"), dict)
+    }
+    manifest_path = output_dir / "run_manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else {}
     public_run_id = "showcase" if showcase else run_id
     feedback_by_url = feedback.latest_for_run(public_run_id)
     candidates = []
@@ -130,10 +138,22 @@ def build_result_payload(
             image_url = f"/assets/candidates/{handle}.jpg" if showcase_image.exists() else ""
         else:
             image_path = config.web_cache_dir / "contact_sheets" / f"{image_key}.jpg"
+            record = candidate_records_by_url.get(str(row.get("profile_url") or "").rstrip("/"), {})
+            posts = record.get("profile", {}).get("latest_posts", []) if isinstance(record, dict) else []
+            remote_preview = next(
+                (
+                    str(post.get("displayUrl") or post.get("thumbnail") or "")
+                    for post in posts
+                    if isinstance(post, dict)
+                    and str(post.get("displayUrl") or post.get("thumbnail") or "").startswith("https://")
+                ),
+                "",
+            )
             image_url = (
                 f"/api/runs/{run_id}/media/{image_key}"
                 if image_path.exists()
-                else f"/assets/candidates/{handle}.jpg" if showcase_image.exists() else ""
+                else f"/assets/candidates/{handle}.jpg" if showcase_image.exists()
+                else remote_preview
             )
         candidates.append({
             **row,
@@ -165,6 +185,7 @@ def build_result_payload(
         "portrait": portrait,
         "engagement": engagement_summary(profile_cards),
         "feedback_summary": feedback_metrics(public_run_id, output_dir, feedback),
+        "quality_gate": manifest.get("quality_gate", {"status": "unknown"}),
         "candidates": candidates,
         "discovery": discovery,
         "excluded": excluded,

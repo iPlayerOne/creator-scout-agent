@@ -7,7 +7,7 @@ import re
 from fastapi import APIRouter, Header, HTTPException, Request
 from fastapi.responses import FileResponse
 
-from ..auth import require_access
+from ..auth import require_access, require_read_access
 from ..context import context_from
 from ..contracts import RunRequest
 
@@ -33,7 +33,8 @@ def get_latest_run(
     x_access_code: str | None = Header(default=None),
 ) -> dict[str, object]:
     context = context_from(request)
-    require_access(context.settings, x_access_code)
+    client_host = request.client.host if request.client else "unknown"
+    require_read_access(context.settings, x_access_code, client_host)
     return context.runs.latest()
 
 
@@ -44,7 +45,8 @@ def get_run(
     x_access_code: str | None = Header(default=None),
 ) -> dict[str, object]:
     context = context_from(request)
-    require_access(context.settings, x_access_code)
+    client_host = request.client.host if request.client else "unknown"
+    require_read_access(context.settings, x_access_code, client_host)
     return context.runs.get(job_id)
 
 

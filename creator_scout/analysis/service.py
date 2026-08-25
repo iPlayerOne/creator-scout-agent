@@ -1,20 +1,17 @@
-"""AI-assisted profile analysis and reference portrait facade."""
+"""AI-assisted extraction of one typed profile card."""
 
 from __future__ import annotations
 
 import hashlib
 import json
 import re
-from collections import Counter
 from typing import Any
 
+from pydantic import ValidationError
+
 from prompts import (
-    PORTRAIT_SYSTEM,
-    PORTRAIT_USER,
     PROFILE_ANALYSIS_SYSTEM,
     PROFILE_ANALYSIS_USER,
-    SEED_CURATION_SYSTEM,
-    SEED_CURATION_USER,
 )
 
 from ..core.config import ScoutSettings
@@ -26,11 +23,12 @@ from ..core.domain import (
     profile_content_fingerprint,
     profile_context,
 )
-from ..core.schemas import PORTRAIT_SCHEMA, PROFILE_CARD_SCHEMA, SEED_CURATION_SCHEMA
+from ..core.schemas import PROFILE_CARD_SCHEMA
 from ..infrastructure.cache import Cache, make_contact_sheet
 from ..infrastructure.llm import LLMGateway
-from ..outreach.service import OfferWriter
-from ..ranking.matching import CandidateMatcher
+from ..infrastructure.usage import UsageLedger
+from ..ports.contracts import LLMPort
+from .contracts import ProfileCard
 
 TOPIC_WORDS = {
     "fashion": ("fashion", "style", "outfit", "look", "одеж", "образ", "гардероб", "мода"),
@@ -43,28 +41,22 @@ TOPIC_WORDS = {
 }
 
 
-class Analyzer:
+class ProfileAnalyzer:
     def __init__(
         self,
         target_languages: str = "ru",
         target_geography: str = "UNKNOWN",
         settings: ScoutSettings | None = None,
+        usage: UsageLedger | None = None,
+        cache: Cache | None = None,
+        gateway: LLMPort | None = None,
     ) -> None:
         self.settings = settings or ScoutSettings.from_env()
         self.api_key = self.settings.openai_api_key
         self.model = self.settings.profile_model
-        self.judge_model = self.settings.judge_model
-        self.copy_model = self.settings.copy_model
         self.target_languages = target_languages
         self.target_geography = target_geography
-        self.gateway = LLMGateway(self.settings)
-        self.matcher = CandidateMatcher(
-            self.gateway,
-            target_languages=target_languages,
-            target_geography=target_geography,
-            judge_model=self.judge_model,
-        )
-        self.offer_writer = OfferWriter(self.gateway, self.settings)
+        self.gateway = gateway or LLMGateway(self.settings, usage, cache)
 
     @property
     def client(self) -> Any | None:
@@ -75,22 +67,15 @@ class Analyzer:
     def client(self, value: Any | None) -> None:
         self.gateway.client = value
 
-    def reference_analysis_signature(self) -> str:
-        """Version cached reference judgments by every semantic input."""
+    def profile_card_signature(self) -> str:
+        """Invalidate semantic cards when their model contract changes."""
         payload = {
+            "version": 2,
             "profile_model": self.model,
-            "target_languages": self.target_languages,
-            "target_geography": self.target_geography,
             "product_description": self.settings.product_description,
-            "prompts": [
-                PROFILE_ANALYSIS_SYSTEM,
-                PROFILE_ANALYSIS_USER,
-                SEED_CURATION_SYSTEM,
-                SEED_CURATION_USER,
-                PORTRAIT_SYSTEM,
-                PORTRAIT_USER,
-            ],
-            "schemas": [PROFILE_CARD_SCHEMA, SEED_CURATION_SCHEMA, PORTRAIT_SCHEMA],
+            "system_prompt": PROFILE_ANALYSIS_SYSTEM,
+            "user_prompt": PROFILE_ANALYSIS_USER,
+            "schema": PROFILE_CARD_SCHEMA,
         }
         encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
         return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
@@ -123,9 +108,11 @@ class Analyzer:
         cache_key = profile_cache_key(profile)
         cached = cache.load_card(cache_key)
         content_fingerprint = profile_content_fingerprint(profile)
+        analysis_signature = self.profile_card_signature()
         cache_is_current = (
             cached
             and cached.get("_content_fingerprint") == content_fingerprint
+            and cached.get("_analysis_signature") == analysis_signature
             and all(field in cached for field in PROFILE_CARD_SCHEMA["required"])
         )
         image_path = cache.images / f"{cache_key}.jpg"
@@ -140,6 +127,10 @@ class Analyzer:
             else:
                 cached = dict(cached)
                 cached["_image_restore_failed"] = True
+                # Historical visual traits remain inspectable, but a missing
+                # current artifact cannot satisfy the live evidence gate.
+                cached["visual_evidence_count"] = 0
+                cached["_product_role_vision"] = False
                 cache.save_card(cache_key, cached)
         if (
             cache_is_current
@@ -153,6 +144,9 @@ class Analyzer:
             )
         ):
             current = dict(cached)
+            if vision and not image_path.exists():
+                current["visual_evidence_count"] = 0
+                current["_product_role_vision"] = False
             engagement = metric_engagement(profile)
             current["engagement_median_pct"] = round(engagement * 100, 2) if engagement is not None else "UNKNOWN"
             return current
@@ -181,6 +175,11 @@ class Analyzer:
             [image_url] if image_url else [],
         )
         if result:
+            try:
+                result = ProfileCard.model_validate(result).model_dump(mode="json")
+            except ValidationError:
+                result = None
+        if result:
             if migrating_cached_card:
                 for field_name in ("visual_style", "palette", "shot_style", "editing_style"):
                     if cached.get(field_name):
@@ -195,6 +194,7 @@ class Analyzer:
                 else "UNKNOWN"
             )
             result["_content_fingerprint"] = content_fingerprint
+            result["_analysis_signature"] = analysis_signature
             result["_product_role_vision"] = bool(image_url) or bool(cached and cached.get("_product_role_vision"))
             cache.save_card(cache_key, result)
             return result
@@ -214,7 +214,7 @@ class Analyzer:
         fashion_role = (
             "wearer" if any(word in corpus for word in TOPIC_WORDS["fashion"] + TOPIC_WORDS["try_on"]) else "unknown"
         )
-        return {
+        fallback = ProfileCard.model_validate({
             "visual_style": ["UNKNOWN: requires image data"],
             "palette": ["UNKNOWN"],
             "shot_style": ["UNKNOWN"],
@@ -240,122 +240,9 @@ class Analyzer:
             "engagement_median_pct": round((metric_engagement(profile) or 0) * 100, 2)
             if metric_engagement(profile) is not None
             else "UNKNOWN",
-        }
-
-    def curate_references(
-        self, profiles: list[Profile], cards: list[dict[str, Any]]
-    ) -> tuple[list[bool], list[str], str]:
-        if len(profiles) < 5:
-            included = [
-                card.get("account_type") == "creator" and card.get("include_in_portrait", False) for card in cards
-            ]
-            reasons = [
-                ""
-                if include
-                else str(card.get("exclusion_reason") or f"Тип аккаунта: {card.get('account_type', 'unknown')}")
-                for include, card in zip(included, cards)
-            ]
-            return (
-                included,
-                reasons,
-                "Малая база: кластерные выбросы не исключались, применена только классификация типа аккаунта.",
-            )
-        records = [
-            {
-                "username": profile.username,
-                "account_type": card.get("account_type"),
-                "summary": card.get("summary"),
-                "visual_style": card.get("visual_style", []),
-                "topics": card.get("topics", []),
-                "tone": card.get("tone", []),
-                "content_formats": card.get("content_formats", []),
-            }
-            for profile, card in zip(profiles, cards)
-        ]
-        result = self._call_json(
-            SEED_CURATION_SYSTEM,
-            SEED_CURATION_USER.format(records_json=json.dumps(records, ensure_ascii=False)),
-            "seed_curation",
-            SEED_CURATION_SCHEMA,
-            model=self.judge_model,
-        )
-        if result:
-            excluded_by_username = {
-                item["username"].lower(): item
-                for item in result.get("excluded", [])
-                if isinstance(item, dict) and item.get("username")
-            }
-            included, reasons = [], []
-            for profile, card in zip(profiles, cards):
-                exclusion = excluded_by_username.get(profile.username)
-                base_allowed = card.get("account_type") == "creator" and card.get("include_in_portrait", False)
-                included.append(bool(base_allowed and exclusion is None))
-                reasons.append(
-                    str(exclusion.get("reason", "")) if exclusion else str(card.get("exclusion_reason") or "")
-                )
-            return included, reasons, str(result.get("dominant_cluster_summary", ""))
-        included = [card.get("account_type") == "creator" and card.get("include_in_portrait", False) for card in cards]
-        reasons = [
-            ""
-            if include
-            else str(card.get("exclusion_reason") or f"Тип аккаунта: {card.get('account_type', 'unknown')}")
-            for include, card in zip(included, cards)
-        ]
-        return included, reasons, "Fallback: включены карточки, классифицированные как creator."
-
-    def portrait(self, cards: list[dict[str, Any]]) -> dict[str, Any]:
-        result = self._call_json(
-            PORTRAIT_SYSTEM,
-            PORTRAIT_USER.format(
-                cards_json=json.dumps(cards, ensure_ascii=False),
-                target_languages=self.target_languages,
-                target_geography=self.target_geography,
-            ),
-            "portrait",
-            PORTRAIT_SCHEMA,
-            model=self.judge_model,
-        )
-        if result:
-            result["analysis_mode"] = "llm"
-            return result
-        topic_counts = Counter(topic for card in cards for topic in card.get("topics", []) if topic != "UNKNOWN")
-        core = [topic for topic, count in topic_counts.most_common(5) if count >= max(1, len(cards) // 3)]
-        return {
-            "core_signals": core or ["Недостаточно данных"],
-            "optional_signals": ["публичный активный профиль", "доступные последние публикации"],
-            "anti_signals": ["корпоративный аккаунт", "закрытый/неактивный профиль", "нет подтверждённых данных"],
-            "search_terms": core[:5],
-            "summary": "Портрет построен эвристически: для надёжной оценки визуала добавьте OPENAI_API_KEY.",
-            "confidence": 0.3,
-            "analysis_mode": "heuristic_fallback",
-        }
-
-    def semantic_match(
-        self,
-        candidate: Profile,
-        candidate_card: dict[str, Any],
-        seed_profiles: list[Profile],
-        seed_cards: list[dict[str, Any]],
-    ) -> dict[str, Any]:
-        return self.matcher.semantic_match(
-            candidate,
-            candidate_card,
-            seed_profiles,
-            seed_cards,
-        )
-
-    def offer(
-        self,
-        profile: Profile,
-        reason: str,
-        evidence: list[str],
-        personalization_hook: str = "",
-        post_urls: list[str] | None = None,
-    ) -> str:
-        return self.offer_writer.draft(
-            profile,
-            reason,
-            evidence,
-            personalization_hook,
-            post_urls,
-        )
+        }).model_dump(mode="json")
+        fallback["_content_fingerprint"] = content_fingerprint
+        fallback["_analysis_signature"] = analysis_signature
+        fallback["_product_role_vision"] = False
+        cache.save_card(cache_key, fallback)
+        return fallback

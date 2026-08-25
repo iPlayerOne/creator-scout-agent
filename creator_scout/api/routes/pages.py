@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse
 
 from ..context import context_from
@@ -32,6 +32,20 @@ def styles(request: Request) -> FileResponse:
 @router.get("/app.js")
 def javascript(request: Request) -> FileResponse:
     path = context_from(request).settings.web_dir / "app.js"
+    return FileResponse(path, media_type="application/javascript")
+
+
+@router.get("/api-client.js")
+def api_client_javascript(request: Request) -> FileResponse:
+    path = context_from(request).settings.web_dir / "api-client.js"
+    return FileResponse(path, media_type="application/javascript")
+
+
+@router.get("/{view_name}-view.js")
+def view_javascript(view_name: str, request: Request) -> FileResponse:
+    if view_name not in {"candidate", "benchmark"}:
+        raise HTTPException(status_code=404, detail="Unknown dashboard view")
+    path = context_from(request).settings.web_dir / f"{view_name}-view.js"
     return FileResponse(path, media_type="application/javascript")
 
 

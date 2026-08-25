@@ -30,6 +30,7 @@ class DashboardSettings:
     reuse_cached_candidates: bool
     candidate_limit: int
     search_rounds: int
+    queries_per_round: int
     min_results: int
     benchmark_pool_size: int
     app_name: str
@@ -71,6 +72,7 @@ class DashboardSettings:
             reuse_cached_candidates=os.getenv("DASHBOARD_REUSE_CACHED_CANDIDATES", "0") == "1",
             candidate_limit=int(os.getenv("DASHBOARD_CANDIDATE_LIMIT", "25")),
             search_rounds=int(os.getenv("DASHBOARD_SEARCH_ROUNDS", "4")),
+            queries_per_round=max(1, min(3, int(os.getenv("DASHBOARD_QUERIES_PER_ROUND", "1")))),
             min_results=int(os.getenv("DASHBOARD_MIN_RESULTS", "5")),
             benchmark_pool_size=int(os.getenv("DASHBOARD_BENCHMARK_POOL_SIZE", "20")),
             app_name=os.getenv("DASHBOARD_NAME", "Creator Scout").strip() or "Creator Scout",

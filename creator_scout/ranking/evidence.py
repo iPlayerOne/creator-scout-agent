@@ -52,11 +52,7 @@ def build_evidence_items(
     except (TypeError, ValueError):
         bounded_confidence = 0.3
 
-    post_by_url = {
-        str(post.get("url")): post
-        for post in profile.latest_posts[:8]
-        if str(post.get("url") or "")
-    }
+    post_by_url = {str(post.get("url")): post for post in profile.latest_posts[:8] if str(post.get("url") or "")}
     items: list[dict[str, Any]] = []
     seen_urls: set[str] = set()
     for index, url in enumerate(post_urls):
@@ -69,31 +65,39 @@ def build_evidence_items(
         fact = clean_facts[min(index, len(clean_facts) - 1)] if clean_facts else excerpt
         if not fact:
             continue
-        items.append(_evidence_record(
-            profile=profile,
-            kind="post",
-            fact=fact,
-            source_url=url,
-            source_excerpt=excerpt,
-            observed_at=observed,
-            published_at=str(post.get("timestamp") or post.get("takenAt") or post.get("date") or ""),
-            confidence=bounded_confidence,
-        ))
+        items.append(
+            _evidence_record(
+                profile=profile,
+                kind="post",
+                fact=fact,
+                source_url=url,
+                source_excerpt=excerpt,
+                observed_at=observed,
+                published_at=str(post.get("timestamp") or post.get("takenAt") or post.get("date") or ""),
+                confidence=bounded_confidence,
+            )
+        )
 
     # Preserve at least one inspectable source even when the provider has no
     # post permalink. This is profile-level evidence, not proof of a post fact.
     if not items:
-        fact = clean_facts[0] if clean_facts else (profile.bio.strip()[:320] or "Публичная карточка профиля доступна для ручной проверки")
-        items.append(_evidence_record(
-            profile=profile,
-            kind="profile",
-            fact=fact,
-            source_url=profile.url,
-            source_excerpt=profile.bio.strip()[:240],
-            observed_at=observed,
-            published_at="",
-            confidence=bounded_confidence,
-        ))
+        fact = (
+            clean_facts[0]
+            if clean_facts
+            else (profile.bio.strip()[:320] or "Публичная карточка профиля доступна для ручной проверки")
+        )
+        items.append(
+            _evidence_record(
+                profile=profile,
+                kind="profile",
+                fact=fact,
+                source_url=profile.url,
+                source_excerpt=profile.bio.strip()[:240],
+                observed_at=observed,
+                published_at="",
+                confidence=bounded_confidence,
+            )
+        )
     return items[:3]
 
 

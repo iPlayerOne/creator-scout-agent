@@ -7,14 +7,15 @@ from creator_scout.core.domain import (
     profile_cache_key,
     profile_from_external_record,
 )
-from creator_scout.infrastructure.multiplatform import (
-    YouTubeProvider,
-    parse_iso8601_duration,
-    telegram_reaction_count,
-)
+from creator_scout.infrastructure.multiplatform import YouTubeProvider as CompatibleYouTubeProvider
+from creator_scout.infrastructure.telegram import telegram_reaction_count
+from creator_scout.infrastructure.youtube import YouTubeProvider, parse_iso8601_duration
 
 
 class MultiPlatformTests(unittest.TestCase):
+    def test_legacy_multiplatform_import_remains_compatible(self):
+        self.assertIs(CompatibleYouTubeProvider, YouTubeProvider)
+
     def test_youtube_duration_parser_and_shorts_boundary(self):
         self.assertEqual(parse_iso8601_duration("PT2M59S"), 179)
         self.assertEqual(parse_iso8601_duration("PT3M"), 180)
@@ -31,36 +32,46 @@ class MultiPlatformTests(unittest.TestCase):
 
         def fake_get(endpoint, **params):
             if endpoint == "search":
-                return {"items": [
-                    {"id": {"videoId": "short1"}},
-                    {"id": {"videoId": "long1"}},
-                ]}
+                return {
+                    "items": [
+                        {"id": {"videoId": "short1"}},
+                        {"id": {"videoId": "long1"}},
+                    ]
+                }
             if endpoint == "videos":
-                return {"items": [
-                    {
-                        "id": "short1",
-                        "snippet": {
-                            "channelId": "channel1", "title": "Примерка",
-                            "description": "Три образа", "publishedAt": "2026-01-01T00:00:00Z",
-                            "thumbnails": {"high": {"url": "https://i.ytimg.com/short1.jpg"}},
+                return {
+                    "items": [
+                        {
+                            "id": "short1",
+                            "snippet": {
+                                "channelId": "channel1",
+                                "title": "Примерка",
+                                "description": "Три образа",
+                                "publishedAt": "2026-01-01T00:00:00Z",
+                                "thumbnails": {"high": {"url": "https://i.ytimg.com/short1.jpg"}},
+                            },
+                            "statistics": {"likeCount": "20", "commentCount": "2", "viewCount": "1000"},
+                            "contentDetails": {"duration": "PT45S"},
                         },
-                        "statistics": {"likeCount": "20", "commentCount": "2", "viewCount": "1000"},
-                        "contentDetails": {"duration": "PT45S"},
-                    },
-                    {
-                        "id": "long1",
-                        "snippet": {"channelId": "channel2", "title": "Long"},
-                        "statistics": {"viewCount": "100"},
-                        "contentDetails": {"duration": "PT3M1S"},
-                    },
-                ]}
+                        {
+                            "id": "long1",
+                            "snippet": {"channelId": "channel2", "title": "Long"},
+                            "statistics": {"viewCount": "100"},
+                            "contentDetails": {"duration": "PT3M1S"},
+                        },
+                    ]
+                }
             if endpoint == "channels":
                 self.assertEqual(params["id"], "channel1")
-                return {"items": [{
-                    "id": "channel1",
-                    "snippet": {"title": "Маша", "customUrl": "@masha", "description": "fashion"},
-                    "statistics": {"subscriberCount": "5000", "videoCount": "50"},
-                }]}
+                return {
+                    "items": [
+                        {
+                            "id": "channel1",
+                            "snippet": {"title": "Маша", "customUrl": "@masha", "description": "fashion"},
+                            "statistics": {"subscriberCount": "5000", "videoCount": "50"},
+                        }
+                    ]
+                }
             raise AssertionError(endpoint)
 
         provider._get = fake_get  # type: ignore[method-assign]
@@ -73,25 +84,37 @@ class MultiPlatformTests(unittest.TestCase):
         self.assertEqual(provenance[0]["identity"], "youtube:channel1")
 
     def test_external_profile_has_namespaced_cache_key(self):
-        profile = profile_from_external_record({
-            "username": "same_name", "url": "https://t.me/same_name",
-            "platform": "telegram", "external_id": "123",
-        })
+        profile = profile_from_external_record(
+            {
+                "username": "same_name",
+                "url": "https://t.me/same_name",
+                "platform": "telegram",
+                "external_id": "123",
+            }
+        )
         self.assertIsNotNone(profile)
         self.assertEqual(profile_cache_key(profile), "telegram__123")
 
     def test_cross_platform_engagement_uses_views(self):
         profile = Profile(
-            "channel", "https://youtube.com/channel/x", followers=1_000_000,
-            platform="youtube", external_id="x",
+            "channel",
+            "https://youtube.com/channel/x",
+            followers=1_000_000,
+            platform="youtube",
+            external_id="x",
             latest_posts=[{"likesCount": 100, "commentsCount": 20, "viewsCount": 1000}],
         )
         self.assertAlmostEqual(metric_engagement(profile), 0.12)
 
     def test_telegram_reactions_are_summed(self):
-        message = SimpleNamespace(reactions=SimpleNamespace(results=[
-            SimpleNamespace(count=4), SimpleNamespace(count=7),
-        ]))
+        message = SimpleNamespace(
+            reactions=SimpleNamespace(
+                results=[
+                    SimpleNamespace(count=4),
+                    SimpleNamespace(count=7),
+                ]
+            )
+        )
         self.assertEqual(telegram_reaction_count(message), 11)
 
 

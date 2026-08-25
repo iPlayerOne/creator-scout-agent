@@ -35,3 +35,26 @@ class ExternalDiscoveryPort(Protocol):
         list[dict[str, Any]],
         list[dict[str, str]],
     ]: ...
+
+
+class LLMPort(Protocol):
+    """Provider-neutral model boundary used by analysis and copy services."""
+
+    def json(
+        self,
+        system: str,
+        user: str,
+        schema_name: str,
+        schema: dict[str, Any],
+        image_urls: list[str] | None = None,
+        model: str | None = None,
+    ) -> dict[str, Any] | None: ...
+
+    def text(
+        self,
+        *,
+        system: str,
+        user: str,
+        models: list[str],
+        max_output_tokens: int,
+    ) -> str | None: ...

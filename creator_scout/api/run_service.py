@@ -42,6 +42,9 @@ def public_job(job: dict[str, Any]) -> dict[str, Any]:
         "retry_of",
         "created_at",
         "updated_at",
+        "error_code",
+        "error_category",
+        "retryable",
     }
     return {key: value for key, value in job.items() if key in fields}
 
@@ -163,7 +166,9 @@ class RunService:
             (
                 item
                 for item in jobs
-                if item.get("result", {}).get("portrait", {}).get("analysis_mode") == "llm"
+                if item.get("result", {}).get("quality_gate", {}).get("status") != "degraded"
+                and item.get("result", {}).get("portrait", {}).get("analysis_mode") == "llm"
+                and bool(item.get("result", {}).get("candidates"))
                 and all(
                     candidate.get("match_mode") == "llm_semantic"
                     for candidate in item.get("result", {}).get("candidates", [])
@@ -185,6 +190,11 @@ class RunService:
             raise HTTPException(404, "Запуск не найден.")
         if original["status"] not in {"failed", "interrupted"}:
             raise HTTPException(409, "Повторить можно только завершившийся с ошибкой или прерванный запуск.")
+        if original.get("retryable") is False:
+            raise HTTPException(
+                409,
+                "Эта ошибка не исправится повторным запуском: проверьте входные данные или лимиты провайдера.",
+            )
         payload = RunRequest.model_validate(original["request"])
         handles, sheet_url = self.validate_request(payload)
         payload_hash = request_hash(payload)

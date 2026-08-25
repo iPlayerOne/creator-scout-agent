@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 from typing import Any
 
 from fastapi import HTTPException
 
+from ..benchmark.comparison import build_experiment_pool, experiment_payload
 from ..benchmark.feedback import VALID_REASONS, FeedbackRepository
 from ..benchmark.service import (
     PRODUCT_FIT_LABELS,
@@ -54,6 +56,61 @@ class ReviewService:
 
     def showcase(self) -> dict[str, Any]:
         return self.result(self.settings.showcase_dir, showcase=True)
+
+    def latest_model_comparison(self) -> dict[str, Any]:
+        report = self.latest_model_comparison_directory() / "comparison.json"
+        try:
+            payload = json.loads(report.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as error:
+            raise HTTPException(500, "Отчёт сравнения повреждён.") from error
+        return payload
+
+    def latest_model_comparison_directory(self) -> Path:
+        root = self.settings.project_dir / "output" / "model-comparison"
+        reports = sorted(
+            root.glob("*/comparison.json") if root.is_dir() else [],
+            key=lambda path: path.stat().st_mtime,
+            reverse=True,
+        )
+        if not reports:
+            raise HTTPException(404, "Сравнений моделей пока нет.")
+        return reports[0].parent
+
+    def model_comparison_benchmark(self, annotator_id: str) -> dict[str, Any]:
+        if not re.fullmatch(r"[A-Za-z0-9_.-]{2,64}", annotator_id):
+            raise HTTPException(400, "Некорректный идентификатор оценщика.")
+
+        def image_url(item: dict[str, Any]) -> str:
+            image_key = str(item.get("image_key") or "")
+            if image_key and (self.settings.web_cache_dir / "contact_sheets" / f"{image_key}.jpg").is_file():
+                return f"/api/model-comparison/media/{image_key}"
+            return next(
+                (
+                    str(post.get("thumbnail_url") or "")
+                    for post in item.get("posts", [])
+                    if isinstance(post, dict) and str(post.get("thumbnail_url") or "").startswith("https://")
+                ),
+                "",
+            )
+
+        return experiment_payload(
+            self.latest_model_comparison_directory(),
+            self.benchmark,
+            annotator_id,
+            image_url=image_url,
+        )
+
+    def save_model_comparison_label(self, payload: BenchmarkLabelRequest) -> dict[str, Any]:
+        if payload.product_fit not in PRODUCT_FIT_LABELS or payload.reject_reason not in REJECT_REASONS:
+            raise HTTPException(400, "Некорректная benchmark-разметка.")
+        root = self.latest_model_comparison_directory()
+        pool = build_experiment_pool(root)
+        if payload.run_id != pool["experiment_id"] or payload.dataset_version != pool["dataset_version"]:
+            raise HTTPException(409, "A/B-набор изменился; обновите страницу.")
+        if payload.item_id not in {item["item_id"] for item in pool["items"]}:
+            raise HTTPException(404, "Карточка отсутствует в A/B-наборе.")
+        self.benchmark.save(new_label(**payload.model_dump()))
+        return self.model_comparison_benchmark(payload.annotator_id)
 
     def feedback_summary(self, run_id: str) -> dict[str, Any]:
         return feedback_metrics(run_id, self.run_directory(run_id), self.feedback)
@@ -126,7 +183,14 @@ class ReviewService:
             f"/api/runs/{run_id}/media/{image_key}"
             if run_id != "showcase" and image_path.exists()
             else f"/assets/candidates/{handle}.jpg" if showcase_path.exists()
-            else ""
+            else next(
+                (
+                    str(post.get("thumbnail_url") or "")
+                    for post in item.get("posts", [])
+                    if isinstance(post, dict) and str(post.get("thumbnail_url") or "").startswith("https://")
+                ),
+                "",
+            )
         )
         private_fields = {
             "source_group", "fit_score", "model_rank", "model_selected", "model_rejection_reason",
