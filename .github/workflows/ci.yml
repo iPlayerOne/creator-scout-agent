@@ -42,7 +42,11 @@ jobs:
         run: python -m ruff check .
 
       - name: Browser JavaScript syntax
-        run: node --check web/app.js
+        run: >-
+          node --check web/api-client.js &&
+          node --check web/app.js &&
+          node --check web/candidate-view.js &&
+          node --check web/benchmark-view.js
 
       - name: Unit and API tests
         run: python -m unittest discover -p "test_*.py" -v
@@ -57,7 +61,9 @@ jobs:
           --output-dir output/ci-demo
 
       - name: Output quality gate
-        run: python scripts/evaluate_run.py --output-dir output/ci-demo
+        # Synthetic demo fixtures are allowed through the explicit offline
+        # fallback policy; live runs keep the stricter visual + LLM gates.
+        run: python scripts/evaluate_run.py --output-dir output/ci-demo --min-candidates 3
 
       - name: Build production container
         if: matrix.python-version == '3.12'

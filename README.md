@@ -15,8 +15,22 @@ The project is one deployable modular monolith with explicit boundaries:
 - `api/` is a thin FastAPI delivery layer with explicit dependency wiring;
 - `web_app.py` is only the six-line ASGI entry point.
 
+Instagram/Apify, YouTube Data API and Telegram Client API live in separate
+adapters. Optional Telegram dependencies are not imported by the YouTube path,
+and provider factories can be replaced independently in tests.
+
 LLMs interpret profile content and draft outreach. Deterministic code owns the
 saved score, evidence validation, quality gates, and the human approval boundary.
+Profile analysis, reference curation, portrait construction, candidate matching
+and outreach are separate services sharing one provider-neutral LLM gateway.
+Typed `ProfileCard`, `CreatorPortrait`, and `CandidateMatch` contracts reject
+invalid semantic output before it reaches ranking or persistence.
+Candidate evaluation, deterministic shortlist policy and mutable batch state
+are separate components. A malformed candidate is recorded as a local
+`evaluation_failed` audit event instead of aborting the complete batch.
+Run progress crosses the CLI/dashboard boundary as typed events rather than
+parsed display text. Completed finalists and manifests are validated against
+versioned contracts; SQLite stores an explicit lifecycle and retry metadata.
 
 Repeated runs fingerprint the complete reference input together with the model,
 prompts, schemas, language, geography, platforms and vision mode. An unchanged
@@ -83,6 +97,9 @@ The **Разметка** tab is a separate blinded benchmark: it hides model Fit
 rank and rejection reason until one reviewer has labelled the complete pool.
 For a useful live pool, enable **Собрать расширенный набор** before a
 run. This deliberately spends more provider/LLM quota and is therefore opt-in.
+The zero-build frontend keeps HTTP transport in `web/api-client.js`, shared
+run/view state in `app.js`, and large feature views in `candidate-view.js` and
+`benchmark-view.js`. No frontend build tool is required.
 
 ## Live mode
 
@@ -98,6 +115,11 @@ the pipeline uses a labelled heuristic fallback.
 ```bash
 python main.py --mode live --sheet-url "https://docs.google.com/spreadsheets/d/.../edit"
 ```
+
+After one successful collection, an offline provider rerun can use only the
+persisted cache: `--use-cached-seeds --reuse-cached-candidates`. It still calls
+the configured LLM when its model/prompt signature changes, but does not call
+Apify or require the original sheet URL.
 
 Optional discovery adapters support YouTube Shorts and public Telegram
 channels. They are not needed for the offline demo.
@@ -116,6 +138,7 @@ Already implemented:
 - persistent approve/reject feedback and ranking metrics;
 - versioned blinded benchmark with Precision@5, NDCG@5, pool Recall@20 and inter-reviewer agreement;
 - persistent dashboard jobs, idempotent start and safe retry after interruption.
+- per-candidate failure isolation with an explicit audit status.
 
 The pipeline worker still runs inside the API process. A server restart marks
 an active job as `interrupted` and lets the user retry it with the saved input.

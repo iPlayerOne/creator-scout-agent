@@ -9,7 +9,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY main.py prompts.py multiplatform.py export_outreach.py web_app.py ./
+COPY main.py prompts.py export_outreach.py web_app.py ./
 COPY creator_scout ./creator_scout
 COPY scripts/telegram_login.py ./scripts/telegram_login.py
 COPY web ./web
