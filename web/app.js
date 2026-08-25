@@ -257,6 +257,21 @@ async function loadSaved() {
   finally { $("#show-saved").disabled = false; }
 }
 
+async function loadInitialResult() {
+  const isLoopback = location.hostname === "127.0.0.1" || location.hostname === "localhost";
+  if (isLoopback) {
+    await loadSaved();
+    return;
+  }
+  try {
+    renderResult(await api.request("/api/showcase", {
+      fallbackMessage: "Сохранённый результат недоступен.",
+    }));
+  } catch (_error) {
+    // Keep the explicit empty state when a deployment has no showcase yet.
+  }
+}
+
 function setSource(type) {
   state.sourceType = type;
   $$(".switch").forEach(button => button.classList.toggle("active", button.dataset.source === type));
@@ -282,11 +297,13 @@ async function loadConfig() {
 }
 
 globalThis.CreatorScoutRuntime = Object.freeze({
-  state, $, $, escapeHtml, compactNumber, platformLabel, toast,
+  state, $, $$, escapeHtml, compactNumber, platformLabel, toast,
   switchView, renderFeedbackSummary,
 });
 document.addEventListener("DOMContentLoaded", () => {
-  loadConfig().catch(() => { $("#run-availability").textContent = "Сервер недоступен"; setSystemStatus("failed", "Сервер недоступен"); });
+  loadConfig()
+    .then(loadInitialResult)
+    .catch(() => { $("#run-availability").textContent = "Сервер недоступен"; setSystemStatus("failed", "Сервер недоступен"); });
   const defaultPayload = () => ({source_type: "default", sheet_url: "", handles: [], target_languages: "ru", target_geography: "Russia, Kazakhstan, Belarus", benchmark_mode: false});
   $("#run-default").addEventListener("click", () => createRun(defaultPayload()));
   $("#topbar-new-run").addEventListener("click", event => {

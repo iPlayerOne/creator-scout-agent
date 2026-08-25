@@ -691,6 +691,11 @@ class DashboardExecutionTests(unittest.TestCase):
 
 
 class PackageBoundaryTests(unittest.TestCase):
+    def test_dashboard_exports_query_helpers_and_loads_initial_result(self):
+        source = (Path(__file__).parent / "web" / "app.js").read_text(encoding="utf-8")
+        self.assertIn("state, $, $$, escapeHtml", source)
+        self.assertIn(".then(loadInitialResult)", source)
+
     def test_dashboard_views_do_not_call_fetch_directly(self):
         web = Path(__file__).parent / "web"
         for name in ("app.js", "candidate-view.js", "benchmark-view.js"):
