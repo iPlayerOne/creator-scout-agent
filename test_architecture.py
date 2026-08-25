@@ -653,6 +653,8 @@ class DashboardExecutionTests(unittest.TestCase):
             payload["result"]["candidates"][0]["image_url"],
             "/api/runs/abc123def456/media/creator",
         )
+        self.assertEqual(payload["result"]["candidates"][0]["media"]["source"], "run_cache")
+        self.assertEqual(payload["result"]["candidates"][0]["completeness"]["status"], "incomplete")
 
     def test_benchmark_mode_is_an_explicit_bounded_cli_option(self):
         with tempfile.TemporaryDirectory() as directory:

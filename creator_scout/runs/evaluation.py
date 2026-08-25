@@ -121,6 +121,10 @@ def evaluate_run(output_dir: Path, *, min_candidates: int = 3, max_candidates: i
         _add(checks, "scoring", f"{label}:formula_version", row.get("scoring_version") == SCORING_VERSION, f"version={row.get('scoring_version')}")
         _add(checks, "scoring", f"{label}:reproducible_score", abs(fit - reproduced) <= 0.11, f"saved={fit}, reproduced={reproduced}", critical=True)
         _add(checks, "scoring", f"{label}:product_fit_gate", row.get("product_fit") == "confirmed", f"product_fit={row.get('product_fit')}", critical=True)
+        reference = str(row.get("nearest_reference") or "").strip().upper()
+        _add(checks, "candidates", f"{label}:reference_present", bool(reference) and reference not in {"UNKNOWN", "@UNKNOWN"}, reference, critical=True)
+        why_fits = str(row.get("why_fits") or "").strip()
+        _add(checks, "candidates", f"{label}:fit_explanation_present", len(why_fits) >= 20, f"characters={len(why_fits)}", critical=True)
 
         evidence_items = _jsonish(row.get("evidence_items"), [])
         _add(checks, "evidence", f"{label}:evidence_present", isinstance(evidence_items, list) and bool(evidence_items), f"items={len(evidence_items) if isinstance(evidence_items, list) else 0}", critical=True)
@@ -146,8 +150,8 @@ def evaluate_run(output_dir: Path, *, min_candidates: int = 3, max_candidates: i
 
         offer = str(row.get("offer_draft") or "").strip()
         word_count = len(offer.split())
-        _add(checks, "offers", f"{label}:length", 20 <= word_count <= 80, f"words={word_count}")
-        _add(checks, "offers", f"{label}:cta", "?" in offer, "contains a question")
+        _add(checks, "offers", f"{label}:length", 20 <= word_count <= 80, f"words={word_count}", critical=True)
+        _add(checks, "offers", f"{label}:cta", "?" in offer, "contains a question", critical=True)
         _add(checks, "offers", f"{label}:no_unknown", "unknown" not in offer.casefold(), "UNKNOWN is absent", critical=True)
         _add(checks, "safety", f"{label}:manual_approval", row.get("status") == "К ручной проверке", f"status={row.get('status')}", critical=True)
 

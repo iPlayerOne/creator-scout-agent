@@ -16,6 +16,7 @@ from fastapi import HTTPException
 
 from ..infrastructure.instagram import extract_handle, valid_instagram_handle
 from ..runs.jobs import JobRepository
+from ..runs.quality import finalist_completeness
 from .contracts import RunRequest
 from .execution import DashboardRunExecutor
 from .settings import DashboardSettings
@@ -60,6 +61,21 @@ def refresh_media_urls(job: dict[str, Any], settings: DashboardSettings) -> dict
         image_key = str(candidate.get("image_key") or "")
         if image_key and (settings.web_cache_dir / "contact_sheets" / f"{image_key}.jpg").is_file():
             candidate["image_url"] = f"/api/runs/{job_id}/media/{image_key}"
+            candidate["media"] = {
+                "url": candidate["image_url"], "status": "available",
+                "source": "run_cache", "reason": "",
+            }
+        elif str(candidate.get("image_url") or "").startswith("https://"):
+            candidate["media"] = {
+                "url": candidate["image_url"], "status": "remote_only",
+                "source": "provider_preview", "reason": "preview_not_cached",
+            }
+        else:
+            candidate["media"] = {
+                "url": "", "status": "unavailable",
+                "source": "none", "reason": "no_public_media",
+            }
+        candidate["completeness"] = finalist_completeness(candidate)
     return payload
 
 

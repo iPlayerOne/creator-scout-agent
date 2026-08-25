@@ -142,6 +142,7 @@ class DeterministicQualityTests(unittest.TestCase):
             portrait_analysis_mode="llm",
             evaluation_unavailable=0,
             missing_visual_evidence=0,
+            incomplete_finalists=0,
         )
         self.assertEqual(gate["status"], "degraded")
         self.assertIn("insufficient_finalists", gate["reasons"])
@@ -156,9 +157,25 @@ class DeterministicQualityTests(unittest.TestCase):
             portrait_analysis_mode="llm",
             evaluation_unavailable=0,
             missing_visual_evidence=0,
+            incomplete_finalists=0,
         )
         self.assertEqual(gate["status"], "passed")
         self.assertEqual(gate["scope"], "reference_analysis")
+
+    def test_incomplete_finalist_degrades_full_run(self):
+        gate = run_quality_gate(
+            mode="live",
+            skip_discovery=False,
+            no_vision=False,
+            min_results=3,
+            finalist_count=3,
+            portrait_analysis_mode="llm",
+            evaluation_unavailable=0,
+            missing_visual_evidence=0,
+            incomplete_finalists=1,
+        )
+        self.assertEqual(gate["status"], "degraded")
+        self.assertIn("incomplete_finalist_artifacts", gate["reasons"])
 
 
 if __name__ == "__main__":

@@ -122,6 +122,7 @@ input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px
 .candidate-row:last-child { border-bottom: 0; }
 .candidate-row:hover { background: #fafbf9; }
 .candidate-row.active { background: var(--blue-soft); }
+.candidate-row.incomplete { box-shadow: inset 3px 0 #c98b2e; }
 .author-cell { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 10px; align-items: center; min-width: 0; }
 .author-cell img, .author-placeholder { width: 46px; height: 46px; border-radius: 6px; object-fit: cover; background: #e9ece9; }
 .author-placeholder { display: grid; place-items: center; color: #8d9590; font-size: 9px; }
@@ -144,6 +145,7 @@ input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px
 .detail-title { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .detail-title h2 { margin: 0; font-size: 18px; }
 .detail-title p { margin: 2px 0 0; color: var(--muted); font-size: 10px; }
+.completeness-warning { margin: 0 0 12px; padding: 9px 11px; border: 1px solid #efd7ae; border-radius: 8px; background: #fff8eb; color: #76511d; font-size: 11px; }
 .detail-link { flex: none; color: var(--accent); font-size: 10px; text-decoration: none; }
 .detail-metrics { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 -28px 18px; border-block: 1px solid var(--line); }
 .detail-metrics div { padding: 11px 12px; border-right: 1px solid var(--line); }

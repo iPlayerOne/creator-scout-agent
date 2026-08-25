@@ -19,6 +19,7 @@ from ..ranking.evidence import EVIDENCE_VERSION
 from ..ranking.scoring import SCORING_VERSION
 from ..ranking.selection import CandidateSelector
 from .contracts import FinalistArtifact, QualityGateArtifact, RunManifestArtifact
+from .quality import finalist_completeness_issues
 from .reporting import build_report, write_csv
 
 
@@ -32,6 +33,7 @@ def run_quality_gate(
     portrait_analysis_mode: str,
     evaluation_unavailable: int,
     missing_visual_evidence: int,
+    incomplete_finalists: int = 0,
 ) -> dict[str, Any]:
     """Classify a technically completed run without hiding unusable output."""
     shortlist_expected = not skip_discovery
@@ -44,12 +46,15 @@ def run_quality_gate(
         reasons.append("heuristic_reference_analysis")
     if shortlist_expected and mode == "live" and no_vision:
         reasons.append("vision_disabled")
+    if shortlist_expected and incomplete_finalists:
+        reasons.append("incomplete_finalist_artifacts")
     return QualityGateArtifact.model_validate({
         "status": "degraded" if reasons else "passed",
         "scope": "reference_analysis" if not shortlist_expected else "full_pipeline",
         "reasons": reasons,
         "evaluation_unavailable": evaluation_unavailable,
         "missing_visual_evidence": missing_visual_evidence,
+        "incomplete_finalists": incomplete_finalists,
         "fallback_finalists_allowed": mode == "demo",
     }).model_dump(mode="json")
 
@@ -155,6 +160,7 @@ class RunArtifacts:
             record.get("status") in {"rejected", "evaluation_unavailable"}
             for record in self.provenance.values()
         )
+        incomplete_finalists = sum(bool(finalist_completeness_issues(item)) for item in self.finalists)
         manifest: dict[str, Any] = {
             "schema_version": "1.0.0",
             "run_id": self.run_id,
@@ -200,6 +206,7 @@ class RunArtifacts:
                 portrait_analysis_mode=str(self.portrait.get("analysis_mode") or ""),
                 evaluation_unavailable=evaluation_unavailable,
                 missing_visual_evidence=missing_visual_evidence,
+                incomplete_finalists=incomplete_finalists,
             ),
             "usage": self.usage,
         }

@@ -66,6 +66,17 @@
     const confidence = Math.round(Number(candidate.confidence || 0) * 100);
     const componentLabels = {visual: "Визуал", content: "Контент", tone: "Подача", audience: "Аудитория"};
     const componentScores = candidate.score_breakdown?.component_scores || {};
+    const completenessLabels = {
+      missing_reference: "нет референса",
+      missing_fit_explanation: "нет объяснения Fit",
+      missing_evidence: "нет доказательств",
+      missing_score_breakdown: "нет расчёта Fit",
+      missing_offer: "нет готового оффера",
+    };
+    const completenessIssues = candidate.completeness?.issues || [];
+    const completenessWarning = completenessIssues.length
+      ? `<div class="completeness-warning">Карточка неполна: ${completenessIssues.map(issue => escapeHtml(completenessLabels[issue] || issue)).join(", ")}</div>`
+      : "";
     const scoreBars = Object.entries(componentLabels).map(([key, label]) => {
       const value = Math.max(0, Math.min(100, Number(componentScores[key] || 0)));
       return `<div class="score-component"><span>${label}</span><i><b style="width:${value}%"></b></i><strong>${Math.round(value)}</strong></div>`;
@@ -74,6 +85,7 @@
       <div class="detail-visual ${candidate.image_url ? "" : "empty"}">${image}<span class="detail-score">${escapeHtml(candidate.fit_score)}</span><button class="detail-close" id="detail-close" type="button" aria-label="Закрыть карточку">×</button></div>
       <div class="detail-body">
         <div class="detail-title"><div><h2>${escapeHtml(candidate.handle)}</h2><p>${escapeHtml(candidate.full_name || "")} · ${escapeHtml(platformLabel(platform))}</p></div><a class="detail-link" href="${escapeHtml(candidate.profile_url)}" target="_blank" rel="noopener noreferrer">Профиль ↗</a></div>
+        ${completenessWarning}
         <div class="detail-metrics"><div><span>Аудитория</span><strong>${escapeHtml(compactNumber(candidate.followers))}</strong></div><div><span>${escapeHtml(engagementLabel)}</span><strong>${escapeHtml(candidate.median_engagement_pct)}%</strong></div><div><span>Уверенность</span><strong>${confidence}%</strong></div><div><span>Fit Score</span><strong>${escapeHtml(candidate.fit_score)}</strong></div></div>
         <section class="detail-section"><h3>Из чего складывается Fit</h3><div class="score-components">${scoreBars}</div><small class="metric-note">Детерминированный расчёт: визуал 35%, контент 30%, аудитория 20%, подача 15%. Товарная совместимость — обязательный фильтр.</small></section>
         <section class="detail-section"><h3>Ближайший референс</h3><div class="reference-box"><strong>${escapeHtml(candidate.nearest_reference)}</strong><span>сравнение модели</span></div></section>
@@ -105,8 +117,12 @@
     empty.hidden = true; workspace.hidden = false;
     $("#candidate-list").innerHTML = candidates.map((candidate, index) => {
       const platform = String(candidate.platform || "instagram").toLowerCase();
-      const image = candidate.image_url ? `<img src="${escapeHtml(candidate.image_url)}" alt="" loading="${index > 2 ? "lazy" : "eager"}" onerror="this.onerror=null;this.hidden=true;this.parentElement.classList.add('image-missing')">` : `<span class="author-placeholder">нет фото</span>`;
-      return `<button class="candidate-row ${index === state.selectedCandidate ? "active" : ""}" type="button" data-index="${index}">
+      const mediaHint = candidate.media?.status === "available"
+        ? "сохранённое медиа"
+        : candidate.media?.status === "remote_only" ? "внешний preview" : "медиа недоступно";
+      const image = candidate.image_url ? `<img src="${escapeHtml(candidate.image_url)}" alt="" title="${escapeHtml(mediaHint)}" loading="${index > 2 ? "lazy" : "eager"}" onerror="this.onerror=null;this.hidden=true;this.parentElement.classList.add('image-missing');this.parentElement.title='Медиа не загрузилось'">` : `<span class="author-placeholder" title="${escapeHtml(mediaHint)}">нет медиа</span>`;
+      const incomplete = candidate.completeness?.status === "incomplete";
+      return `<button class="candidate-row ${index === state.selectedCandidate ? "active" : ""} ${incomplete ? "incomplete" : ""}" type="button" data-index="${index}">
         <span class="author-cell">${image}<span><strong>${escapeHtml(candidate.handle)}</strong><small>${escapeHtml(candidate.full_name || "Без подписи")}</small></span></span>
         <span class="platform-cell"><i class="platform-dot"></i>${escapeHtml(platformLabel(platform))}</span>
         <span class="number-cell">${escapeHtml(compactNumber(candidate.followers))}</span>

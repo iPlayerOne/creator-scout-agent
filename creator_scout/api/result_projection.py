@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from ..benchmark.feedback import FeedbackRepository
+from ..runs.quality import finalist_completeness
 
 
 @dataclass(frozen=True)
@@ -101,6 +102,28 @@ def feedback_metrics(
     return feedback.summary(run_id, k=min(5, candidate_count) if candidate_count else 5)
 
 
+def candidate_media(
+    *,
+    local_url: str,
+    local_exists: bool,
+    showcase_url: str,
+    showcase_exists: bool,
+    remote_url: str,
+) -> dict[str, str]:
+    if local_exists:
+        return {"url": local_url, "status": "available", "source": "run_cache", "reason": ""}
+    if showcase_exists:
+        return {"url": showcase_url, "status": "available", "source": "showcase_cache", "reason": ""}
+    if remote_url:
+        return {
+            "url": remote_url,
+            "status": "remote_only",
+            "source": "provider_preview",
+            "reason": "preview_not_cached",
+        }
+    return {"url": "", "status": "unavailable", "source": "none", "reason": "no_public_media"}
+
+
 def build_result_payload(
     output_dir: Path,
     *,
@@ -134,28 +157,26 @@ def build_result_payload(
         platform = (row.get("platform") or "instagram").lower()
         image_key = row.get("image_key") or handle
         showcase_image = config.web_dir / "assets" / "candidates" / f"{handle}.jpg"
-        if showcase:
-            image_url = f"/assets/candidates/{handle}.jpg" if showcase_image.exists() else ""
-        else:
-            image_path = config.web_cache_dir / "contact_sheets" / f"{image_key}.jpg"
-            record = candidate_records_by_url.get(str(row.get("profile_url") or "").rstrip("/"), {})
-            posts = record.get("profile", {}).get("latest_posts", []) if isinstance(record, dict) else []
-            remote_preview = next(
-                (
-                    str(post.get("displayUrl") or post.get("thumbnail") or "")
-                    for post in posts
-                    if isinstance(post, dict)
-                    and str(post.get("displayUrl") or post.get("thumbnail") or "").startswith("https://")
-                ),
-                "",
-            )
-            image_url = (
-                f"/api/runs/{run_id}/media/{image_key}"
-                if image_path.exists()
-                else f"/assets/candidates/{handle}.jpg" if showcase_image.exists()
-                else remote_preview
-            )
-        candidates.append({
+        image_path = config.web_cache_dir / "contact_sheets" / f"{image_key}.jpg"
+        record = candidate_records_by_url.get(str(row.get("profile_url") or "").rstrip("/"), {})
+        posts = record.get("profile", {}).get("latest_posts", []) if isinstance(record, dict) else []
+        remote_preview = next(
+            (
+                str(post.get("displayUrl") or post.get("thumbnail") or "")
+                for post in posts
+                if isinstance(post, dict)
+                and str(post.get("displayUrl") or post.get("thumbnail") or "").startswith("https://")
+            ),
+            "",
+        )
+        media = candidate_media(
+            local_url=f"/api/runs/{run_id}/media/{image_key}",
+            local_exists=not showcase and image_path.exists(),
+            showcase_url=f"/assets/candidates/{handle}.jpg",
+            showcase_exists=showcase_image.exists(),
+            remote_url="" if showcase else remote_preview,
+        )
+        candidate = {
             **row,
             "offer_draft": redact_brand_for_public_view(row.get("offer_draft", ""), config),
             "platform": platform,
@@ -164,10 +185,13 @@ def build_result_payload(
             "score_breakdown": parse_json_field(row.get("score_breakdown", "")) or {},
             "risks_and_checks": parse_json_field(row.get("risks_and_checks", "")),
             "personalization_post_urls": parse_json_field(row.get("personalization_post_urls", "")) or [],
-            "image_url": image_url,
+            "image_url": media["url"],
+            "media": media,
             "rank": rank,
             "feedback": feedback_by_url.get(row.get("profile_url", "")),
-        })
+        }
+        candidate["completeness"] = finalist_completeness(candidate)
+        candidates.append(candidate)
 
     fetched = len(seeds)
     included = sum(row.get("included_in_portrait", "").lower() == "true" for row in seeds)

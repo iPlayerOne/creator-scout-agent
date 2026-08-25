@@ -34,6 +34,7 @@ class QualityGateArtifact(ArtifactModel):
     reasons: list[str]
     evaluation_unavailable: int = Field(ge=0)
     missing_visual_evidence: int = Field(ge=0)
+    incomplete_finalists: int = Field(default=0, ge=0)
     fallback_finalists_allowed: bool
 
 

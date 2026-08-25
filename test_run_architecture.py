@@ -12,6 +12,7 @@ from creator_scout.runs.contracts import FinalistArtifact
 from creator_scout.runs.errors import FailureCategory, classify_exception
 from creator_scout.runs.jobs import SCHEMA_VERSION, JobRepository
 from creator_scout.runs.lifecycle import ensure_status_transition
+from creator_scout.runs.quality import finalist_completeness_issues
 
 
 class RunEventTests(unittest.TestCase):
@@ -35,6 +36,25 @@ class RunEventTests(unittest.TestCase):
 
 
 class RunContractTests(unittest.TestCase):
+    def test_finalist_completeness_reports_missing_delivery_fields(self):
+        issues = finalist_completeness_issues({
+            "nearest_reference": "@UNKNOWN",
+            "why_fits": "",
+            "evidence_items": [],
+            "score_breakdown": {},
+            "offer_draft": "",
+        })
+        self.assertEqual(
+            issues,
+            [
+                "missing_reference",
+                "missing_fit_explanation",
+                "missing_evidence",
+                "missing_score_breakdown",
+                "missing_offer",
+            ],
+        )
+
     def test_profile_card_contract_rejects_invalid_confidence(self):
         with self.assertRaises(ValidationError):
             ProfileCard.model_validate({

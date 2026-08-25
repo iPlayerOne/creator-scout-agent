@@ -81,6 +81,8 @@ class DashboardTests(unittest.TestCase):
             self.assertTrue(candidate["profile_url"].startswith("https://www.instagram.com/"))
             self.assertTrue(candidate["offer_draft"].strip())
             self.assertNotIn("Demo Fashion Brand", candidate["offer_draft"])
+            self.assertIn(candidate["media"]["status"], {"available", "remote_only", "unavailable"})
+            self.assertEqual(candidate["completeness"]["status"], "complete")
 
     def test_rejects_non_google_sheet_before_starting_job(self):
         with self.unprotected_context():
