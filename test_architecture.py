@@ -697,6 +697,7 @@ class PackageBoundaryTests(unittest.TestCase):
         source = (Path(__file__).parent / "web" / "app.js").read_text(encoding="utf-8")
         self.assertIn("state, $, $$, escapeHtml", source)
         self.assertIn(".then(loadInitialResult)", source)
+        self.assertIn("selectedCandidate: null", source)
 
     def test_dashboard_views_do_not_call_fetch_directly(self):
         web = Path(__file__).parent / "web"

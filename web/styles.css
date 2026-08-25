@@ -114,6 +114,7 @@ input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px
 .empty-state.error .empty-mark { background: var(--red); }
 
 .candidate-workspace { display: grid; grid-template-columns: minmax(320px, 380px) minmax(500px, 760px); justify-content: start; align-items: start; gap: 24px; min-height: calc(100vh - 185px); padding: 20px 24px 48px; background: var(--bg); }
+.candidate-workspace.detail-closed { grid-template-columns: minmax(520px, 760px); }
 .candidate-table-wrap { position: sticky; top: 118px; min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: 0 5px 18px rgba(25,34,29,.04); }
 .candidate-table-head, .candidate-row { display: grid; grid-template-columns: minmax(0, 1fr) 48px; gap: 12px; align-items: center; }
 .candidate-table-head > :nth-child(n+2):not(:last-child), .candidate-row > :nth-child(n+2):not(:last-child) { display: none; }

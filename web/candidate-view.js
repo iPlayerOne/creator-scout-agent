@@ -58,8 +58,20 @@
       buttons.forEach(button => button.disabled = false);
     }
   }
+
+  function closeCandidateDetail() {
+    const detail = $("#candidate-detail");
+    detail.classList.remove("open");
+    detail.hidden = true;
+    $("#candidate-workspace").classList.add("detail-closed");
+    state.selectedCandidate = null;
+    $$(".candidate-row").forEach(item => item.classList.remove("active"));
+  }
   
   function renderCandidateDetail(candidate, reveal = false) {
+    const detail = $("#candidate-detail");
+    detail.hidden = false;
+    $("#candidate-workspace").classList.remove("detail-closed");
     const platform = String(candidate.platform || "instagram").toLowerCase();
     const engagementLabel = platform === "instagram" ? "ER" : "Реакции / просмотры";
     const image = candidate.image_url ? `<img src="${escapeHtml(candidate.image_url)}" alt="Публикации ${escapeHtml(candidate.handle)}" onerror="this.onerror=null;this.hidden=true;this.parentElement.classList.add('empty')">` : "";
@@ -81,7 +93,7 @@
       const value = Math.max(0, Math.min(100, Number(componentScores[key] || 0)));
       return `<div class="score-component"><span>${label}</span><i><b style="width:${value}%"></b></i><strong>${Math.round(value)}</strong></div>`;
     }).join("");
-    $("#candidate-detail").innerHTML = `
+    detail.innerHTML = `
       <div class="detail-visual ${candidate.image_url ? "" : "empty"}">${image}<span class="detail-score">${escapeHtml(candidate.fit_score)}</span><button class="detail-close" id="detail-close" type="button" aria-label="Закрыть карточку">×</button></div>
       <div class="detail-body">
         <div class="detail-title"><div><h2>${escapeHtml(candidate.handle)}</h2><p>${escapeHtml(candidate.full_name || "")} · ${escapeHtml(platformLabel(platform))}</p></div><a class="detail-link" href="${escapeHtml(candidate.profile_url)}" target="_blank" rel="noopener noreferrer">Профиль ↗</a></div>
@@ -100,8 +112,8 @@
     });
     $("#feedback-approve")?.addEventListener("click", () => submitFeedback(candidate, "approved"));
     $("#feedback-reject")?.addEventListener("click", () => submitFeedback(candidate, "rejected"));
-    $("#detail-close")?.addEventListener("click", () => $("#candidate-detail").classList.remove("open"));
-    $("#candidate-detail").classList.toggle("open", reveal);
+    $("#detail-close")?.addEventListener("click", closeCandidateDetail);
+    detail.classList.toggle("open", reveal);
   }
   
   function renderCandidateRows(candidates) {
@@ -115,6 +127,8 @@
       return;
     }
     empty.hidden = true; workspace.hidden = false;
+    workspace.classList.add("detail-closed");
+    $("#candidate-detail").hidden = true;
     $("#candidate-list").innerHTML = candidates.map((candidate, index) => {
       const platform = String(candidate.platform || "instagram").toLowerCase();
       const mediaHint = candidate.media?.status === "available"
@@ -136,7 +150,6 @@
       $$(".candidate-row").forEach(item => item.classList.toggle("active", item === row));
       renderCandidateDetail(candidates[state.selectedCandidate], true);
     }));
-    renderCandidateDetail(candidates[state.selectedCandidate] || candidates[0]);
   }
 
   global.CreatorScoutCandidates = Object.freeze({render: renderCandidateRows});

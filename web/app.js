@@ -8,7 +8,7 @@ const state = {
   startedAt: null,
   config: null,
   result: null,
-  selectedCandidate: 0,
+  selectedCandidate: null,
   pendingRequestKey: null,
   benchmark: null,
   benchmarkIndex: 0,
@@ -173,7 +173,7 @@ function renderAudit(data) {
 }
 
 function renderResult(data) {
-  state.result = data; state.selectedCandidate = 0;
+  state.result = data; state.selectedCandidate = null;
   if (data.source_label) $("#source-label").textContent = data.source_label;
   $("#result-kind").textContent = data.run_kind === "showcase" ? "сохранённый запуск" : "live";
   renderSidebarStats(data.stats || {}); renderFeedbackSummary(data.feedback_summary); renderPortrait(data); renderAudit(data); globalThis.CreatorScoutCandidates.render(data.candidates || []);
