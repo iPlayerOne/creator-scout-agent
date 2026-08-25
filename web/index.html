@@ -7,7 +7,7 @@
   <meta property="og:title" content="__APP_NAME__">
   <meta property="og:description" content="__APP_DESCRIPTION__">
   <title>__APP_NAME__</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20260825d">
 </head>
 <body>
   <header class="topbar">
@@ -102,6 +102,7 @@
           <div><span class="eyebrow">Blind evaluation</span><h1>Экспертная разметка</h1><p>Fit Score и решение модели скрыты до завершения набора.</p></div>
           <div class="benchmark-session"><label><span>Оценщик</span><input id="benchmark-annotator" value="reviewer-1" maxlength="64"></label><button class="button button-secondary" id="benchmark-load" type="button">Открыть набор</button></div>
         </div>
+        <section class="model-comparison" id="model-comparison" hidden></section>
         <div class="benchmark-empty" id="benchmark-empty">
           <h2>Разметка ещё не открыта</h2><p>Загрузите сохранённый результат или завершите новый запуск, затем откройте benchmark-набор.</p>
         </div>
@@ -153,6 +154,9 @@
   </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js" defer></script>
+  <script src="api-client.js?v=20260825" defer></script>
+  <script src="app.js?v=20260825" defer></script>
+  <script src="candidate-view.js?v=20260825" defer></script>
+  <script src="benchmark-view.js?v=20260825" defer></script>
 </body>
 </html>
