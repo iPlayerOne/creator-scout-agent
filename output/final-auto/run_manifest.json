@@ -1,24 +1,24 @@
 {
   "schema_version": "1.0.0",
-  "run_id": "b72b53e429e3",
+  "run_id": "54b4c391e113",
   "mode": "demo",
-  "started_at": "2026-08-22T15:14:53+00:00",
-  "finished_at": "2026-08-22T15:14:53+00:00",
-  "duration_seconds": 0.006,
+  "started_at": "2026-08-25T15:19:36+00:00",
+  "finished_at": "2026-08-25T15:19:37+00:00",
+  "duration_seconds": 0.305,
   "source": "synthetic demo fixture",
   "enabled_platforms": [
     "instagram"
   ],
   "models": {
     "profile": "gpt-4.1-mini",
-    "judge": "gpt-4.1-mini",
-    "copy": "gpt-4.1-mini"
+    "judge": "gpt-5.6-terra",
+    "copy": "gpt-5.6-terra"
   },
-  "prompt_version": "2026-08-07.1",
-  "scoring_version": "2.0.0",
+  "prompt_version": "2026-08-24.2",
+  "scoring_version": "2.1.0",
   "evidence_version": "1.0.0",
   "thresholds": {
-    "min_fit": 65.0,
+    "min_fit": 64.0,
     "min_confidence": 0.3,
     "min_results": 3,
     "top": 5,
@@ -28,19 +28,49 @@
     "input_handles": 2,
     "seed_profiles_analyzed": 2,
     "seed_profiles_in_portrait": 2,
-    "candidates_evaluated": 3,
+    "candidates_considered": 6,
+    "candidates_scored": 3,
+    "candidates_evaluated": 6,
+    "candidates_rejected": 3,
     "finalists": 3,
     "issues": 0
   },
   "human_approval_required": true,
+  "quality_gate": {
+    "status": "passed",
+    "scope": "full_pipeline",
+    "reasons": [],
+    "evaluation_unavailable": 0,
+    "missing_visual_evidence": 0,
+    "incomplete_finalists": 0,
+    "fallback_finalists_allowed": true
+  },
+  "usage": {
+    "pricing_version": "2026-08-23",
+    "currency": "USD",
+    "totals": {
+      "requests": 0,
+      "successful_requests": 0,
+      "failed_requests": 0,
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "results": 0,
+      "estimated_usd": 0,
+      "cost_complete": true
+    },
+    "rows": [],
+    "note": "OpenAI cost is calculated from response.usage and versioned token prices; Apify cost uses provider-reported run cost when available."
+  },
   "artifacts_sha256": {
     "cleaned_seed_profiles.csv": "53e4f474e1d9e2b2a64adaea8b456dacb86170d91f12ca487cca286c6c98a26d",
     "excluded.csv": "f577095de4bcefd287ea8539c2888902e7b7813808881c6b383376930b1ed022",
-    "discovery_raw.csv": "4fc8e626c7cee1a4d9d795fc243bff2f3f2b2a444d8d387fe15127a507ce3721",
-    "results.csv": "88c3e7effd676ddf8400f96fef1a07d45ae710168f6967c76671594cb62412d4",
+    "discovery_raw.csv": "c428a901dffe146aa0f4069f5180f187434883c2854f4ea9f6379e76996fd2e0",
+    "results.csv": "5f734b92915ab3a4e65141621d861265a7b84dfa458882a07bc13fad6c01bd28",
     "portrait.json": "c79077a4c9f09e5f45b0a70d1eb39a2d011c8920a2c3c8e2ff53c56d61ba3350",
-    "profile_cards.json": "9ac4304559d89597870acbc9f7ae078aee74a736b957343fc49df6011ac655bb",
-    "candidate_cards.json": "9e9034c6f43de1f32bf6f36020033f057041d5da7b4e3c4dae7776531f5a69f3",
-    "run_report.md": "5aa2ed2796de5802d8fa7498fe45d7cc8e5e7fbc504c9d3a82905b587fb8fe21"
+    "profile_cards.json": "007455205255e92d8befc4bd157418c218b719950f35b2615151c60a9330f8ad",
+    "candidate_cards.json": "ca3d9fb01b10ca49aa41169b408a601eb8d38a2184d4ec5e8dd3b3aeb726a021",
+    "run_report.md": "59fd1cf69a2e4dd459b02314f23e780b9e497c9e17788b054b23ae899ceb823c",
+    "usage.json": "ffc3a957b68e5abeb79e7e9a54e98bcaa1361d22bdbc44924156bfd9a1b497d1"
   }
 }

@@ -40,15 +40,15 @@
       "editing_style": [
         "UNKNOWN"
       ],
+      "content_formats": [
+        "reels/posts"
+      ],
       "tone": [
         "practical"
       ],
       "topics": [
         "fashion",
         "try_on"
-      ],
-      "content_formats": [
-        "reels/posts"
       ],
       "audience_signals": [
         "Russian language"
@@ -73,7 +73,10 @@
       "confidence": 0.35,
       "analysis_mode": "heuristic_fallback",
       "visual_evidence_count": 0,
-      "engagement_median_pct": 4.86
+      "engagement_median_pct": 4.86,
+      "_content_fingerprint": "c8803482cde60a4c1fdf05108dcba3d5c62448863472646b3fd9920cc8f0cbf6",
+      "_analysis_signature": "41c4661f43f998f871d8ab93116d2c8fe1b388621b9c2c478efba78bf7bf8533",
+      "_product_role_vision": false
     },
     "discovery": {
       "handle": "demo_lera_fits",
@@ -85,8 +88,10 @@
       "product_role_evidence": [
         "В тексте профиля есть fashion/try-on сигналы"
       ],
+      "language_eligibility": "confirmed",
+      "geography_eligibility": "unknown",
       "status": "scored",
-      "fit_score": 90.0,
+      "fit_score": 64.0,
       "product_fit": "confirmed",
       "product_fit_reason": "В карточке подтверждён fashion/try-on контент",
       "personalization_post_urls": [],
@@ -99,7 +104,7 @@
           "source_url": "https://www.instagram.com/demo_lera_fits/",
           "source_excerpt": "Минималистичные образы, примерки, обзоры маркетплейсов.",
           "source_sha256": "826d8df69e52620cfec5f3ae0abfcc26bb1af7271e7472b96f198758526f7175",
-          "observed_at": "2026-08-22T15:14:53+00:00",
+          "observed_at": "2026-08-25T15:19:36+00:00",
           "published_at": "",
           "confidence": 0.35,
           "platform": "instagram",
@@ -107,7 +112,7 @@
           "origin": "model_observation_over_provider_data"
         }
       ],
-      "scoring_version": "2.0.0",
+      "scoring_version": "2.1.0",
       "score_breakdown": {
         "component_scores": {
           "visual": 0.0,
@@ -131,10 +136,13 @@
           "audience",
           "content"
         ],
+        "available_weight": 0.5,
         "pre_product_gate": 90.0,
         "product_fit": "confirmed",
         "product_fit_cap": 100.0,
-        "final_score": 90.0,
+        "data_coverage_cap": 64.0,
+        "core_components_complete": false,
+        "final_score": 64.0,
         "confidence_inputs": {
           "candidate_card": 0.35,
           "judge": 0.35,
@@ -181,14 +189,14 @@
       "editing_style": [
         "UNKNOWN"
       ],
+      "content_formats": [
+        "reels/posts"
+      ],
       "tone": [
         "UNKNOWN"
       ],
       "topics": [
         "fashion"
-      ],
-      "content_formats": [
-        "reels/posts"
       ],
       "audience_signals": [
         "Russian language"
@@ -213,7 +221,10 @@
       "confidence": 0.35,
       "analysis_mode": "heuristic_fallback",
       "visual_evidence_count": 0,
-      "engagement_median_pct": 5.05
+      "engagement_median_pct": 5.05,
+      "_content_fingerprint": "a92e95b988347af0e633ac68d4fa61b5ef5928d0117faeb155d30b07d73029b9",
+      "_analysis_signature": "41c4661f43f998f871d8ab93116d2c8fe1b388621b9c2c478efba78bf7bf8533",
+      "_product_role_vision": false
     },
     "discovery": {
       "handle": "demo_kate_daily",
@@ -225,8 +236,10 @@
       "product_role_evidence": [
         "В тексте профиля есть fashion/try-on сигналы"
       ],
+      "language_eligibility": "confirmed",
+      "geography_eligibility": "unknown",
       "status": "scored",
-      "fit_score": 100.0,
+      "fit_score": 64.0,
       "product_fit": "confirmed",
       "product_fit_reason": "В карточке подтверждён fashion/try-on контент",
       "personalization_post_urls": [],
@@ -239,7 +252,7 @@
           "source_url": "https://www.instagram.com/demo_kate_daily/",
           "source_excerpt": "Повседневная мода, комфортные силуэты, стиль без сложностей.",
           "source_sha256": "87167968671604e3f8390f6480bd47007124671e44f2b9b1a7d0b68ac55dbe67",
-          "observed_at": "2026-08-22T15:14:53+00:00",
+          "observed_at": "2026-08-25T15:19:36+00:00",
           "published_at": "",
           "confidence": 0.35,
           "platform": "instagram",
@@ -247,7 +260,7 @@
           "origin": "model_observation_over_provider_data"
         }
       ],
-      "scoring_version": "2.0.0",
+      "scoring_version": "2.1.0",
       "score_breakdown": {
         "component_scores": {
           "visual": 0.0,
@@ -271,10 +284,13 @@
           "audience",
           "content"
         ],
+        "available_weight": 0.5,
         "pre_product_gate": 100.0,
         "product_fit": "confirmed",
         "product_fit_cap": 100.0,
-        "final_score": 100.0,
+        "data_coverage_cap": 64.0,
+        "core_components_complete": false,
+        "final_score": 64.0,
         "confidence_inputs": {
           "candidate_card": 0.35,
           "judge": 0.35,
@@ -321,15 +337,15 @@
       "editing_style": [
         "UNKNOWN"
       ],
+      "content_formats": [
+        "reels/posts"
+      ],
       "tone": [
         "practical"
       ],
       "topics": [
         "fashion",
         "try_on"
-      ],
-      "content_formats": [
-        "reels/posts"
       ],
       "audience_signals": [
         "Russian language"
@@ -354,7 +370,10 @@
       "confidence": 0.35,
       "analysis_mode": "heuristic_fallback",
       "visual_evidence_count": 0,
-      "engagement_median_pct": 5.65
+      "engagement_median_pct": 5.65,
+      "_content_fingerprint": "7b6fe16f311e1ad6242e50c999329d071bb748d519a031c00192bdfaef493399",
+      "_analysis_signature": "41c4661f43f998f871d8ab93116d2c8fe1b388621b9c2c478efba78bf7bf8533",
+      "_product_role_vision": false
     },
     "discovery": {
       "handle": "demo_mila_tryon",
@@ -366,8 +385,10 @@
       "product_role_evidence": [
         "В тексте профиля есть fashion/try-on сигналы"
       ],
+      "language_eligibility": "confirmed",
+      "geography_eligibility": "unknown",
       "status": "scored",
-      "fit_score": 90.0,
+      "fit_score": 64.0,
       "product_fit": "confirmed",
       "product_fit_reason": "В карточке подтверждён fashion/try-on контент",
       "personalization_post_urls": [],
@@ -380,7 +401,7 @@
           "source_url": "https://www.instagram.com/demo_mila_tryon/",
           "source_excerpt": "Примерки, подборки одежды и честные отзывы.",
           "source_sha256": "91f44f9e0aa24682b7dd78e606e08cd59873320777791ade5980f3e8e186487c",
-          "observed_at": "2026-08-22T15:14:53+00:00",
+          "observed_at": "2026-08-25T15:19:36+00:00",
           "published_at": "",
           "confidence": 0.35,
           "platform": "instagram",
@@ -388,7 +409,7 @@
           "origin": "model_observation_over_provider_data"
         }
       ],
-      "scoring_version": "2.0.0",
+      "scoring_version": "2.1.0",
       "score_breakdown": {
         "component_scores": {
           "visual": 0.0,
@@ -412,10 +433,13 @@
           "audience",
           "content"
         ],
+        "available_weight": 0.5,
         "pre_product_gate": 90.0,
         "product_fit": "confirmed",
         "product_fit_cap": 100.0,
-        "final_score": 90.0,
+        "data_coverage_cap": 64.0,
+        "core_components_complete": false,
+        "final_score": 64.0,
         "confidence_inputs": {
           "candidate_card": 0.35,
           "judge": 0.35,
@@ -460,14 +484,14 @@
       "editing_style": [
         "UNKNOWN"
       ],
+      "content_formats": [
+        "reels/posts"
+      ],
       "tone": [
         "UNKNOWN"
       ],
       "topics": [
         "fashion"
-      ],
-      "content_formats": [
-        "reels/posts"
       ],
       "audience_signals": [
         "Russian language"
@@ -492,7 +516,10 @@
       "confidence": 0.35,
       "analysis_mode": "heuristic_fallback",
       "visual_evidence_count": 0,
-      "engagement_median_pct": "UNKNOWN"
+      "engagement_median_pct": "UNKNOWN",
+      "_content_fingerprint": "a54216ba156fdcef8d57b1e1bac576e3f7ed7fcfe488ef4dccd91f4ef7714d91",
+      "_analysis_signature": "41c4661f43f998f871d8ab93116d2c8fe1b388621b9c2c478efba78bf7bf8533",
+      "_product_role_vision": false
     },
     "discovery": {
       "handle": "demo_official_store",
@@ -500,6 +527,12 @@
       "search_round": 1,
       "search_rank": 4,
       "source": "demo",
+      "product_role": "wearer",
+      "product_role_evidence": [
+        "В тексте профиля есть fashion/try-on сигналы"
+      ],
+      "language_eligibility": "confirmed",
+      "geography_eligibility": "unknown",
       "status": "rejected",
       "rejection_reason": "Похож на магазин/бренд по bio",
       "identity": "demo_official_store",
@@ -540,14 +573,14 @@
       "editing_style": [
         "UNKNOWN"
       ],
+      "content_formats": [
+        "reels/posts"
+      ],
       "tone": [
         "practical"
       ],
       "topics": [
         "UNKNOWN"
-      ],
-      "content_formats": [
-        "reels/posts"
       ],
       "audience_signals": [
         "Russian language"
@@ -572,7 +605,10 @@
       "confidence": 0.35,
       "analysis_mode": "heuristic_fallback",
       "visual_evidence_count": 0,
-      "engagement_median_pct": "UNKNOWN"
+      "engagement_median_pct": "UNKNOWN",
+      "_content_fingerprint": "e3e2dbd156bb0cf04f3a8b1f170a69abbee896f08bf03ea88d37c83a30818825",
+      "_analysis_signature": "41c4661f43f998f871d8ab93116d2c8fe1b388621b9c2c478efba78bf7bf8533",
+      "_product_role_vision": false
     },
     "discovery": {
       "handle": "demo_food_diary",
@@ -584,6 +620,8 @@
       "product_role_evidence": [
         "UNKNOWN"
       ],
+      "language_eligibility": "confirmed",
+      "geography_eligibility": "unknown",
       "status": "rejected",
       "rejection_reason": "product_role=unknown: автор не показывает продукт в разрешённой роли",
       "identity": "demo_food_diary",
@@ -624,14 +662,14 @@
       "editing_style": [
         "UNKNOWN"
       ],
+      "content_formats": [
+        "reels/posts"
+      ],
       "tone": [
         "UNKNOWN"
       ],
       "topics": [
         "UNKNOWN"
-      ],
-      "content_formats": [
-        "reels/posts"
       ],
       "audience_signals": [
         "Russian language"
@@ -656,7 +694,10 @@
       "confidence": 0.35,
       "analysis_mode": "heuristic_fallback",
       "visual_evidence_count": 0,
-      "engagement_median_pct": "UNKNOWN"
+      "engagement_median_pct": "UNKNOWN",
+      "_content_fingerprint": "70d5901ce6f22156925b2cdf379846ff3e04a1ca6b7a2c3fad8304ebd66356c4",
+      "_analysis_signature": "41c4661f43f998f871d8ab93116d2c8fe1b388621b9c2c478efba78bf7bf8533",
+      "_product_role_vision": false
     },
     "discovery": {
       "handle": "demo_travel_notes",
@@ -668,6 +709,8 @@
       "product_role_evidence": [
         "UNKNOWN"
       ],
+      "language_eligibility": "confirmed",
+      "geography_eligibility": "unknown",
       "status": "rejected",
       "rejection_reason": "product_role=unknown: автор не показывает продукт в разрешённой роли",
       "identity": "demo_travel_notes",

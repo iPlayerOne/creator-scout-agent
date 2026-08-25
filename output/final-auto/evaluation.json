@@ -1,11 +1,11 @@
 {
   "evaluation_version": "1.0.0",
-  "evaluated_at": "2026-08-22T15:19:27+00:00",
+  "evaluated_at": "2026-08-25T15:19:37+00:00",
   "output_dir": "/Users/ikorobov/Documents/Отклики/creator-scout-agent/output/final-auto",
   "passed": true,
   "overall_score": 100.0,
-  "passed_checks": 70,
-  "total_checks": 70,
+  "passed_checks": 77,
+  "total_checks": 77,
   "critical_failures": [],
   "dimensions": {
     "ingestion": {
@@ -35,8 +35,8 @@
     },
     "candidates": {
       "score": 100.0,
-      "passed": 4,
-      "total": 4,
+      "passed": 10,
+      "total": 10,
       "checks": [
         {
           "name": "candidate_count",
@@ -61,6 +61,42 @@
           "passed": true,
           "detail": "discovery records: 6",
           "critical": false
+        },
+        {
+          "name": "@demo_kate_daily:reference_present",
+          "passed": true,
+          "detail": "@DEMO_ANNA_LOOKS",
+          "critical": true
+        },
+        {
+          "name": "@demo_kate_daily:fit_explanation_present",
+          "passed": true,
+          "detail": "characters=61",
+          "critical": true
+        },
+        {
+          "name": "@demo_lera_fits:reference_present",
+          "passed": true,
+          "detail": "@DEMO_STYLE_MASHA",
+          "critical": true
+        },
+        {
+          "name": "@demo_lera_fits:fit_explanation_present",
+          "passed": true,
+          "detail": "characters=70",
+          "critical": true
+        },
+        {
+          "name": "@demo_mila_tryon:reference_present",
+          "passed": true,
+          "detail": "@DEMO_STYLE_MASHA",
+          "critical": true
+        },
+        {
+          "name": "@demo_mila_tryon:fit_explanation_present",
+          "passed": true,
+          "detail": "characters=70",
+          "critical": true
         }
       ]
     },
@@ -72,7 +108,7 @@
         {
           "name": "@demo_kate_daily:bounded_fit",
           "passed": true,
-          "detail": "fit=100.0",
+          "detail": "fit=64.0",
           "critical": true
         },
         {
@@ -84,13 +120,13 @@
         {
           "name": "@demo_kate_daily:formula_version",
           "passed": true,
-          "detail": "version=2.0.0",
+          "detail": "version=2.1.0",
           "critical": false
         },
         {
           "name": "@demo_kate_daily:reproducible_score",
           "passed": true,
-          "detail": "saved=100.0, reproduced=100.0",
+          "detail": "saved=64.0, reproduced=64.0",
           "critical": true
         },
         {
@@ -102,7 +138,7 @@
         {
           "name": "@demo_lera_fits:bounded_fit",
           "passed": true,
-          "detail": "fit=90.0",
+          "detail": "fit=64.0",
           "critical": true
         },
         {
@@ -114,13 +150,13 @@
         {
           "name": "@demo_lera_fits:formula_version",
           "passed": true,
-          "detail": "version=2.0.0",
+          "detail": "version=2.1.0",
           "critical": false
         },
         {
           "name": "@demo_lera_fits:reproducible_score",
           "passed": true,
-          "detail": "saved=90.0, reproduced=90.0",
+          "detail": "saved=64.0, reproduced=64.0",
           "critical": true
         },
         {
@@ -132,7 +168,7 @@
         {
           "name": "@demo_mila_tryon:bounded_fit",
           "passed": true,
-          "detail": "fit=90.0",
+          "detail": "fit=64.0",
           "critical": true
         },
         {
@@ -144,13 +180,13 @@
         {
           "name": "@demo_mila_tryon:formula_version",
           "passed": true,
-          "detail": "version=2.0.0",
+          "detail": "version=2.1.0",
           "critical": false
         },
         {
           "name": "@demo_mila_tryon:reproducible_score",
           "passed": true,
-          "detail": "saved=90.0, reproduced=90.0",
+          "detail": "saved=64.0, reproduced=64.0",
           "critical": true
         },
         {
@@ -205,7 +241,7 @@
         {
           "name": "@demo_kate_daily:evidence_1:observed_at",
           "passed": true,
-          "detail": "2026-08-22T15:14:53+00:00",
+          "detail": "2026-08-25T15:19:36+00:00",
           "critical": false
         },
         {
@@ -253,7 +289,7 @@
         {
           "name": "@demo_lera_fits:evidence_1:observed_at",
           "passed": true,
-          "detail": "2026-08-22T15:14:53+00:00",
+          "detail": "2026-08-25T15:19:36+00:00",
           "critical": false
         },
         {
@@ -301,7 +337,7 @@
         {
           "name": "@demo_mila_tryon:evidence_1:observed_at",
           "passed": true,
-          "detail": "2026-08-22T15:14:53+00:00",
+          "detail": "2026-08-25T15:19:36+00:00",
           "critical": false
         },
         {
@@ -320,14 +356,14 @@
         {
           "name": "@demo_kate_daily:length",
           "passed": true,
-          "detail": "words=31",
-          "critical": false
+          "detail": "words=30",
+          "critical": true
         },
         {
           "name": "@demo_kate_daily:cta",
           "passed": true,
           "detail": "contains a question",
-          "critical": false
+          "critical": true
         },
         {
           "name": "@demo_kate_daily:no_unknown",
@@ -338,14 +374,14 @@
         {
           "name": "@demo_lera_fits:length",
           "passed": true,
-          "detail": "words=32",
-          "critical": false
+          "detail": "words=31",
+          "critical": true
         },
         {
           "name": "@demo_lera_fits:cta",
           "passed": true,
           "detail": "contains a question",
-          "critical": false
+          "critical": true
         },
         {
           "name": "@demo_lera_fits:no_unknown",
@@ -356,14 +392,14 @@
         {
           "name": "@demo_mila_tryon:length",
           "passed": true,
-          "detail": "words=31",
-          "critical": false
+          "detail": "words=30",
+          "critical": true
         },
         {
           "name": "@demo_mila_tryon:cta",
           "passed": true,
           "detail": "contains a question",
-          "critical": false
+          "critical": true
         },
         {
           "name": "@demo_mila_tryon:no_unknown",
@@ -418,13 +454,13 @@
     },
     "integrity": {
       "score": 100.0,
-      "passed": 9,
-      "total": 9,
+      "passed": 10,
+      "total": 10,
       "checks": [
         {
           "name": "artifact_hashes_present",
           "passed": true,
-          "detail": "artifacts=8",
+          "detail": "artifacts=9",
           "critical": true
         },
         {
@@ -442,13 +478,13 @@
         {
           "name": "discovery_raw.csv:sha256",
           "passed": true,
-          "detail": "saved=4fc8e626c7cee1a4d9d795fc243bff2f3f2b2a444d8d387fe15127a507ce3721, actual=4fc8e626c7cee1a4d9d795fc243bff2f3f2b2a444d8d387fe15127a507ce3721",
+          "detail": "saved=c428a901dffe146aa0f4069f5180f187434883c2854f4ea9f6379e76996fd2e0, actual=c428a901dffe146aa0f4069f5180f187434883c2854f4ea9f6379e76996fd2e0",
           "critical": true
         },
         {
           "name": "results.csv:sha256",
           "passed": true,
-          "detail": "saved=88c3e7effd676ddf8400f96fef1a07d45ae710168f6967c76671594cb62412d4, actual=88c3e7effd676ddf8400f96fef1a07d45ae710168f6967c76671594cb62412d4",
+          "detail": "saved=5f734b92915ab3a4e65141621d861265a7b84dfa458882a07bc13fad6c01bd28, actual=5f734b92915ab3a4e65141621d861265a7b84dfa458882a07bc13fad6c01bd28",
           "critical": true
         },
         {
@@ -460,19 +496,25 @@
         {
           "name": "profile_cards.json:sha256",
           "passed": true,
-          "detail": "saved=9ac4304559d89597870acbc9f7ae078aee74a736b957343fc49df6011ac655bb, actual=9ac4304559d89597870acbc9f7ae078aee74a736b957343fc49df6011ac655bb",
+          "detail": "saved=007455205255e92d8befc4bd157418c218b719950f35b2615151c60a9330f8ad, actual=007455205255e92d8befc4bd157418c218b719950f35b2615151c60a9330f8ad",
           "critical": true
         },
         {
           "name": "candidate_cards.json:sha256",
           "passed": true,
-          "detail": "saved=9e9034c6f43de1f32bf6f36020033f057041d5da7b4e3c4dae7776531f5a69f3, actual=9e9034c6f43de1f32bf6f36020033f057041d5da7b4e3c4dae7776531f5a69f3",
+          "detail": "saved=ca3d9fb01b10ca49aa41169b408a601eb8d38a2184d4ec5e8dd3b3aeb726a021, actual=ca3d9fb01b10ca49aa41169b408a601eb8d38a2184d4ec5e8dd3b3aeb726a021",
           "critical": true
         },
         {
           "name": "run_report.md:sha256",
           "passed": true,
-          "detail": "saved=5aa2ed2796de5802d8fa7498fe45d7cc8e5e7fbc504c9d3a82905b587fb8fe21, actual=5aa2ed2796de5802d8fa7498fe45d7cc8e5e7fbc504c9d3a82905b587fb8fe21",
+          "detail": "saved=59fd1cf69a2e4dd459b02314f23e780b9e497c9e17788b054b23ae899ceb823c, actual=59fd1cf69a2e4dd459b02314f23e780b9e497c9e17788b054b23ae899ceb823c",
+          "critical": true
+        },
+        {
+          "name": "usage.json:sha256",
+          "passed": true,
+          "detail": "saved=ffc3a957b68e5abeb79e7e9a54e98bcaa1361d22bdbc44924156bfd9a1b497d1, actual=ffc3a957b68e5abeb79e7e9a54e98bcaa1361d22bdbc44924156bfd9a1b497d1",
           "critical": true
         }
       ]
