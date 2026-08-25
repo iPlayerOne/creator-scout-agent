@@ -46,6 +46,16 @@ function setSystemStatus(kind, text) {
   $("span", status).textContent = text;
 }
 
+function showFileModeNotice() {
+  setSystemStatus("failed", "Нужен локальный сервер");
+  $("#run-default").disabled = true;
+  $("#show-saved").disabled = true;
+  $("#run-availability").textContent = "HTML открыт как файл и не имеет доступа к API";
+  $("#candidate-empty").innerHTML = `<div class="empty-mark">API</div>
+    <h2>Откройте dashboard через локальный сервер</h2>
+    <p>Страница <code>web/index.html</code> не работает напрямую через <code>file://</code>. Запустите <code>uvicorn web_app:app --port 8080</code> и откройте <code>http://127.0.0.1:8080/</code>.</p>`;
+}
+
 function formatTime(seconds) {
   return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 }
@@ -304,6 +314,10 @@ globalThis.CreatorScoutRuntime = Object.freeze({
   switchView, renderFeedbackSummary,
 });
 document.addEventListener("DOMContentLoaded", () => {
+  if (location.protocol === "file:") {
+    showFileModeNotice();
+    return;
+  }
   loadConfig()
     .then(loadInitialResult)
     .catch(() => { $("#run-availability").textContent = "Сервер недоступен"; setSystemStatus("failed", "Сервер недоступен"); });
