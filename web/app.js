@@ -236,7 +236,7 @@ async function retryRun() {
   } catch (error) { showRunError(error.message); }
 }
 
-async function loadSaved() {
+async function loadSaved({openFirst = false} = {}) {
   $("#show-saved").disabled = true;
   try {
     const code = $("#access-code").value.trim();
@@ -253,6 +253,9 @@ async function loadSaved() {
     }
     state.jobId = payload.id || null;
     renderResult(payload.result || payload);
+    if (openFirst && state.result?.candidates?.length) {
+      globalThis.CreatorScoutCandidates.open(0);
+    }
   } catch (error) { toast(error.message); }
   finally { $("#show-saved").disabled = false; }
 }
@@ -317,13 +320,13 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     window.scrollTo({top: 0, behavior: "smooth"});
   });
-  $("#show-saved").addEventListener("click", loadSaved);
+  $("#show-saved").addEventListener("click", () => loadSaved({openFirst: true}));
   $("#retry-run").addEventListener("click", retryRun);
   $("#benchmark-load").addEventListener("click", () => globalThis.CreatorScoutBenchmark.load());
   $(`.view-tab[data-view="benchmark"]`).addEventListener("click", () => globalThis.CreatorScoutBenchmark.loadModelComparison().catch(() => {}));
   $("#benchmark-prev").addEventListener("click", () => globalThis.CreatorScoutBenchmark.previous());
   $("#benchmark-next").addEventListener("click", () => globalThis.CreatorScoutBenchmark.next());
-  $("#empty-show-saved").addEventListener("click", loadSaved);
+  $("#empty-show-saved").addEventListener("click", () => loadSaved({openFirst: true}));
   $$(".view-tab").forEach(button => button.addEventListener("click", () => switchView(button.dataset.view)));
   $$(".switch").forEach(button => button.addEventListener("click", () => setSource(button.dataset.source)));
   $("#alternate-form").addEventListener("submit", event => {

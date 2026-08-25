@@ -145,12 +145,16 @@
         <span class="fit-cell">${escapeHtml(candidate.fit_score)}</span>
       </button>`;
     }).join("");
-    $$(".candidate-row").forEach(row => row.addEventListener("click", () => {
-      state.selectedCandidate = Number(row.dataset.index);
-      $$(".candidate-row").forEach(item => item.classList.toggle("active", item === row));
-      renderCandidateDetail(candidates[state.selectedCandidate], true);
-    }));
+    $$(".candidate-row").forEach(row => row.addEventListener("click", () => openCandidate(Number(row.dataset.index))));
   }
 
-  global.CreatorScoutCandidates = Object.freeze({render: renderCandidateRows});
+  function openCandidate(index) {
+    const candidates = state.result?.candidates || [];
+    if (!candidates[index]) return;
+    state.selectedCandidate = index;
+    $$(".candidate-row").forEach(item => item.classList.toggle("active", Number(item.dataset.index) === index));
+    renderCandidateDetail(candidates[index], true);
+  }
+
+  global.CreatorScoutCandidates = Object.freeze({render: renderCandidateRows, open: openCandidate});
 })(globalThis);
