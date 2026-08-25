@@ -1,5 +1,7 @@
 # Creator Scout
 
+[![CI](https://github.com/iPlayerOne/creator-scout-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/iPlayerOne/creator-scout-agent/actions/workflows/ci.yml)
+
 Evidence-first pipeline for creator discovery. The
 pipeline analyses a reference set, discovers similar public creators, applies
 a reproducible Fit formula, records inspectable evidence, and drafts outreach
@@ -82,6 +84,16 @@ uvicorn web_app:app --host 127.0.0.1 --port 8080
 
 Open <http://127.0.0.1:8080>. The saved showcase is synthetic. New live runs
 remain protected and require configured credentials.
+
+The same keyless showcase can be started in the production container:
+
+```bash
+docker build -t creator-scout .
+docker run --rm -p 127.0.0.1:8080:8080 creator-scout
+```
+
+For a live run, pass configured values explicitly with `--env-file .env`.
+The image does not contain the local `.env` file or provider credentials.
 
 The **Последний результат** button restores the newest completed live run,
 including locally archived contact sheets. It falls back to the synthetic
